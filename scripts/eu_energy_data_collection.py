@@ -15,6 +15,57 @@ import time
 from config import (EU_COUNTRIES as eu_countries, NON_EU_COUNTRIES as non_eu_countries,
                     ENTSOE_COUNTRIES, SOURCE_KEYWORDS, ENERGY_SOURCES as energy_sources)
 from ned_client import fetch_ned_generation_monthly
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from entsoe.exceptions import NoMatchingDataError, PaginationError
+
+# ============================================================================
+# ENTSO-E FETCHING: one request per month, several countries at once, visible retries
+# ============================================================================
+# ENTSOE_WORKERS: how many (country, year) jobs download at the same time. ENTSO-E allows 400 requests per minute
+# per API key; the same key is used by the intraday workflow. Change it here or with the ENTSOE_WORKERS variable.
+ENTSOE_WORKERS = int(os.environ.get('ENTSOE_WORKERS', '5'))
+ENTSOE_TIMEOUT_SECONDS = 120                      # a request that hangs longer than this counts as failed
+ENTSOE_RETRY_WAITS = (5, 15, 30, 60, 120)         # waits between attempts: 6 attempts per request in total
+ENTSOE_MONTH_ATTEMPTS_BEFORE_SPLIT = 2            # a whole-month request that fails twice is cut into 10-day pieces
+
+
+class CollectionError(Exception):
+    """Data for a country and year could not be collected completely. It must never be saved as zeros."""
+
+
+class _ThreadLogStdout:
+    """Per-thread log buffer, so the lines of a parallel job stay together instead of interleaving."""
+    def __init__(self, real):
+        self.real = real
+        self.local = threading.local()
+
+    def write(self, text):
+        buf = getattr(self.local, 'buf', None)
+        if buf is None:
+            return self.real.write(text)
+        buf.append(text)
+        return len(text)
+
+    def flush(self):
+        self.real.flush()
+
+    def __getattr__(self, name):
+        return getattr(self.real, name)
+
+
+_thread_clients = threading.local()
+
+
+def get_thread_client(api_key):
+    """One ENTSO-E client per thread (a requests session is not meant to be shared between threads).
+    The library's own retry (it sleeps 60 s per attempt on HTTP 599 and 527) is switched off: retries are
+    done here, with a visible message for each failed attempt."""
+    client = getattr(_thread_clients, 'client', None)
+    if client is None:
+        client = EntsoePandasClient(api_key=api_key, retry_count=1, timeout=ENTSOE_TIMEOUT_SECONDS)
+        _thread_clients.client = client
+    return client
 
 def get_or_create_country_sheet(gc, drive_service, country_code='EU'):
     """
@@ -286,61 +337,93 @@ def generate_10day_chunks(year, current_year, current_date):
     return chunks
 
 
+def generate_month_chunks(year, current_year, current_date):
+    """One (start, end, month) tuple per calendar month; for the current year up to the current day."""
+    chunks = []
+    for month in range(1, 13):
+        if year == current_year and month > current_date.month:
+            break
+        last_day = calendar.monthrange(year, month)[1]
+        if year == current_year and month == current_date.month:
+            last_day = current_date.day
+        chunks.append((datetime(year, month, 1), datetime(year, month, last_day), month))
+    return chunks
+
+
+def _query_with_retries(client, country, label, start, end, attempts):
+    """One ENTSO-E request. Returns a DataFrame, or None if ENTSO-E has no data for the period.
+    Raises the last error after `attempts` failed attempts; every failed attempt is printed."""
+    start_ts = pd.Timestamp(start, tz='Europe/Brussels')
+    # IMPORTANT: ENTSO-E API treats end as EXCLUSIVE
+    end_ts = pd.Timestamp(end + timedelta(days=1), tz='Europe/Brussels')
+    for attempt in range(1, attempts + 1):
+        try:
+            return client.query_generation(country, start=start_ts, end=end_ts)
+        except NoMatchingDataError:
+            return None                      # no data published for this period: not a failure
+        except PaginationError:
+            raise                            # the period is too large: the caller splits it
+        except Exception as e:
+            if attempt >= attempts:
+                print(f"    ✗ {country} {label}: attempt {attempt}/{attempts} failed ({type(e).__name__}: {e}) - giving up")
+                raise
+            wait = ENTSOE_RETRY_WAITS[min(attempt - 1, len(ENTSOE_RETRY_WAITS) - 1)]
+            print(f"    ⚠ {country} {label}: attempt {attempt}/{attempts} failed ({type(e).__name__}: {e}) - retrying in {wait}s")
+            time.sleep(wait)
+
+
+def _fetch_month(client, country, chunk_start, chunk_end):
+    """One calendar month in ONE request. If ENTSO-E refuses it as too large, or it keeps failing, the month is
+    fetched as 10-day pieces instead (the old way), each piece with its full number of retries."""
+    label = chunk_start.strftime('%Y-%m')
+    month_attempts = ENTSOE_MONTH_ATTEMPTS_BEFORE_SPLIT
+    total_attempts = len(ENTSOE_RETRY_WAITS) + 1
+    try:
+        return [(label, _query_with_retries(client, country, label, chunk_start, chunk_end, month_attempts))]
+    except Exception as e:
+        reason = type(e).__name__
+    print(f"    ↪ {country} {label}: whole-month request did not work ({reason}), fetching it in 10-day pieces")
+    pieces = []
+    day = chunk_start
+    while day <= chunk_end:
+        piece_end = min(day + timedelta(days=9), chunk_end)
+        piece_label = f"{day.date()} to {piece_end.date()}"
+        pieces.append((piece_label, _query_with_retries(client, country, piece_label, day, piece_end, total_attempts)))
+        day = piece_end + timedelta(days=1)
+    return pieces
+
+
 def fetch_entsoe_full_year(client, country, year, current_year, current_date):
     """
-    Fetch a full year of ENTSO-E generation data for one country, chunked
-    into 10-day windows to avoid ENTSO-E's 1000-row API limit, with retry
-    logic per chunk. Returns the concatenated DataFrame (native ENTSO-E
-    resolution), or None if nothing could be fetched.
-
-    Extracted out of get_all_energy_data_for_country_year() so it can also
-    be called for NL's pre-2021 years, which use ENTSO-E for every source
-    except Solar/Wind (see the NL branch below for why).
+    Fetch a whole year (for the current year up to today) for one country: one request per calendar month.
+    Any month that cannot be fetched after all retries raises CollectionError - the year is then NOT saved,
+    so a gap can never end up in the sheet. A month ENTSO-E has no data for is simply left out.
+    Also used for NL's pre-2021 years, which use ENTSO-E for every source except Solar/Wind.
     """
-    chunks = generate_10day_chunks(year, current_year, current_date)
-    print(f"    Fetching {len(chunks)} chunks to avoid API row limit...")
+    chunks = generate_month_chunks(year, current_year, current_date)
+    print(f"    Fetching {len(chunks)} months (one request each)...")
+    frames = []
+    for chunk_start, chunk_end, month in chunks:
+        try:
+            parts = _fetch_month(client, country, chunk_start, chunk_end)
+        except Exception as e:
+            raise CollectionError(f"{country} {year}-{month:02d} could not be fetched: {type(e).__name__}: {e}") from e
+        month_rows = 0
+        for _label, frame in parts:
+            if frame is not None and not frame.empty:
+                frames.append(frame)
+                month_rows += frame.shape[0]
+        if month_rows:
+            print(f"    ✓ {year}-{month:02d}: {month_rows} rows")
+        else:
+            print(f"    ⚠ {year}-{month:02d}: no data")
 
-    all_chunk_data = []
-
-    for chunk_idx, (chunk_start, chunk_end, chunk_month) in enumerate(chunks, 1):
-        max_retries = 4
-        chunk_success = False
-
-        for attempt in range(max_retries):
-            try:
-                start_ts = pd.Timestamp(chunk_start, tz='Europe/Brussels')
-                # IMPORTANT: ENTSO-E API treats end as EXCLUSIVE
-                end_ts = pd.Timestamp(chunk_end + timedelta(days=1), tz='Europe/Brussels')
-
-                chunk_data = client.query_generation(country, start=start_ts, end=end_ts)
-
-                if not chunk_data.empty:
-                    all_chunk_data.append(chunk_data)
-                    print(f"    ✓ Chunk {chunk_idx}/{len(chunks)}: {chunk_start.date()} to {chunk_end.date()} ({chunk_data.shape[0]} rows, {chunk_data.shape[1]} types)")
-                else:
-                    print(f"    ⚠ Chunk {chunk_idx}/{len(chunks)}: No data for {chunk_start.date()} to {chunk_end.date()}")
-
-                chunk_success = True
-                break
-
-            except Exception as e:
-                if attempt < max_retries - 1:
-                    wait_time = 0.1
-                    print(f"    ⚠ Chunk {chunk_idx} attempt {attempt + 1} failed: {e}")
-                    print(f"      Retrying in {wait_time}s...")
-                    time.sleep(wait_time)
-                else:
-                    print(f"    ✗ Chunk {chunk_idx} failed after {max_retries} attempts: {e}")
-
-        if not chunk_success:
-            print(f"    ⚠ Skipping failed chunk {chunk_idx}")
-
-    if not all_chunk_data:
+    if not frames:
         print(f"    ⚠ No data returned for {country} {year}")
         return None
 
-    generation_data = pd.concat(all_chunk_data, axis=0).sort_index()
-    print(f"    ✓ Combined {len(all_chunk_data)} chunks: {generation_data.shape[0]} total rows with {generation_data.shape[1]} generation types")
+    generation_data = pd.concat(frames, axis=0).sort_index()
+    print(f"    ✓ Combined {len(chunks)} months: {generation_data.shape[0]} total rows with {generation_data.shape[1]} generation types")
     return generation_data
 
 
@@ -432,7 +515,7 @@ def get_all_energy_data_for_country_year(client, country, year):
             generation_data = fetch_ned_generation_monthly(start_str, end_str)
         except Exception as e:
             print(f"    ✗ ned.nl fetch failed for NL {year}: {e}")
-            return None
+            raise CollectionError(f"NL {year}: ned.nl fetch failed: {type(e).__name__}: {e}") from e
 
         if generation_data.empty:
             print(f"    ⚠ No data returned for NL {year} from ned.nl")
@@ -655,12 +738,15 @@ def get_all_energy_data_for_country_year(client, country, year):
         print(f"    ✗ Error processing data for {country} {year}: {e}")
         import traceback
         traceback.print_exc()
-        return None
+        raise CollectionError(f"{country} {year}: processing failed: {type(e).__name__}: {e}") from e
 
 
 def process_all_countries_and_years(client, years_to_analyze, countries_to_query, eu_countries_list):
+    """Returns (all_results, failed). `failed` maps (country, year) to the error message of every country and
+    year that could not be collected completely; those are NOT in all_results and must not be saved."""
     print(f"\nProcessing {len(countries_to_query)} countries for {len(years_to_analyze)} years...")
-    print(f"Total API calls needed: {len(countries_to_query) * len(years_to_analyze)} ...")
+    print(f"Country-year jobs: {len(countries_to_query) * len(years_to_analyze)}, "
+          f"{ENTSOE_WORKERS} at the same time (ENTSOE_WORKERS)")
 
     # Initialize result structure
     all_results = {}
@@ -671,19 +757,51 @@ def process_all_countries_and_years(client, years_to_analyze, countries_to_query
             'country_monthly_data': {}  # NEW: Store monthly data per country
         }
 
-    # Process each country-year combination
-    total_calls = len(countries_to_query) * len(years_to_analyze)
-    call_count = 0
+    # ---- Phase 1: download and process every (country, year) in parallel ----
+    jobs = [(country, year) for country in countries_to_query for year in years_to_analyze]
+    api_key = client.api_key
+    results = {}
+    failed = {}
 
+    stdout_proxy = _ThreadLogStdout(sys.stdout)
+    sys.stdout = stdout_proxy
+
+    def run_job(country, year):
+        stdout_proxy.local.buf = []
+        try:
+            print(f"  {country} {year}:")
+            data = get_all_energy_data_for_country_year(get_thread_client(api_key), country, year)
+            return country, year, data, None, ''.join(stdout_proxy.local.buf)
+        except Exception as e:
+            print(f"  ✗ {country} {year} FAILED: {type(e).__name__}: {e}")
+            return country, year, None, f"{type(e).__name__}: {e}", ''.join(stdout_proxy.local.buf)
+        finally:
+            stdout_proxy.local.buf = None
+
+    try:
+        done = 0
+        with ThreadPoolExecutor(max_workers=ENTSOE_WORKERS) as pool:
+            futures = [pool.submit(run_job, c, y) for c, y in jobs]
+            for fut in as_completed(futures):
+                country, year, data, error, log = fut.result()
+                done += 1
+                sys.stdout = stdout_proxy.real       # print the finished job's log in one piece
+                print(log, end='')
+                print(f"  Progress: {done}/{len(jobs)} ({done / len(jobs) * 100:.1f}%)")
+                sys.stdout = stdout_proxy
+                if error:
+                    failed[(country, year)] = error
+                else:
+                    results[(country, year)] = data
+    finally:
+        sys.stdout = stdout_proxy.real
+
+    # ---- Phase 2: put the results together in the original order (same sums as before, in the same order) ----
     for country in countries_to_query:
-        print(f"\nProcessing {country}...")
-
         for year in years_to_analyze:
-            call_count += 1
-            print(f"  Progress: {call_count}/{total_calls} ({call_count / total_calls * 100:.1f}%)")
-
-            # Single API call for all energy data
-            country_year_data = get_all_energy_data_for_country_year(client, country, year)
+            if (country, year) in failed:
+                continue                      # never saved, not even as zeros
+            country_year_data = results[(country, year)]
 
             if country_year_data:
                 # Distribute the data to appropriate structures
@@ -720,7 +838,7 @@ def process_all_countries_and_years(client, years_to_analyze, countries_to_query
                     if country in eu_countries_list:
                         pass  # zeros already initialized in all_results
 
-    return all_results
+    return all_results, failed
 
 
 # ============================================================================
@@ -816,7 +934,7 @@ def rows_covering_existing(final_rows, existing_values):
     return padded
 
 
-def save_all_data_to_google_sheets_with_merge(all_data, month_names, country_code='EU'):
+def save_all_data_to_google_sheets_with_merge(all_data, month_names, country_code='EU', skip_years=None):
     """
     Save all energy source data to Google Sheets with merge capability
     Only updates the years being processed, preserves existing data
@@ -919,7 +1037,7 @@ def save_all_data_to_google_sheets_with_merge(all_data, month_names, country_cod
                 if col != 'Month' and col.isdigit():
                     existing_years.add(int(col))
 
-            processing_years = set(year_data.keys())
+            processing_years = set(year_data.keys()) - set(skip_years or ())   # skipped years keep their existing values
             new_years = processing_years - existing_years
             updating_years = processing_years & existing_years
 
@@ -1068,7 +1186,7 @@ def main():
     print("✓ Environment variables verified")
     
     # Initialize the client
-    client = EntsoePandasClient(api_key=api_key)
+    client = EntsoePandasClient(api_key=api_key, retry_count=1, timeout=ENTSOE_TIMEOUT_SECONDS)
     
     # Get current date and year (future-proof)
     current_date = datetime.now()
@@ -1166,7 +1284,7 @@ def main():
 
     saved_urls = {}  # ADD THIS HERE
     
-    all_data = process_all_countries_and_years(client, years_to_analyze, countries_to_query, eu_countries)
+    all_data, failed = process_all_countries_and_years(client, years_to_analyze, countries_to_query, eu_countries)
 
     # Print basic statistics
     print("\n" + "=" * 80)
@@ -1188,7 +1306,15 @@ def main():
 
     for country in countries_to_save:
         print(f"\n📊 Saving {country} data...")
-        sheet_url = save_all_data_to_google_sheets_with_merge(all_data, month_names, country_code=country)
+        if country == 'EU':
+            # EU is the sum of the EU countries: a year with any failed EU country is not written for EU
+            skip_years = {y for (c, y) in failed if c in eu_countries}
+        else:
+            skip_years = {y for (c, y) in failed if c == country}
+        if skip_years:
+            print(f"  ⚠ Not writing {sorted(skip_years)} for {country} (collection failed, existing values stay)")
+        sheet_url = save_all_data_to_google_sheets_with_merge(all_data, month_names, country_code=country,
+                                                              skip_years=skip_years)
         if sheet_url:
             saved_urls[country] = sheet_url
     
@@ -1202,6 +1328,15 @@ def main():
     for country, url in saved_urls.items():
         print(f"  {country}: {url}")
     print("\nUse the plotting script (eu_energy_plotting.py) to generate charts from this data.")
+
+    if failed:
+        print("\n" + "=" * 80)
+        print(f"❌ {len(failed)} COUNTRY-YEAR(S) COULD NOT BE COLLECTED AND WERE NOT SAVED:")
+        print("=" * 80)
+        for (country, year), error in sorted(failed.items()):
+            print(f"  {country} {year}: {error}")
+        print("Existing values in the sheets for these were left unchanged. Run again to retry them.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
