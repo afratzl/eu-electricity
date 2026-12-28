@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EU Electricity Generation</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Live EU Electricity Generation</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,8 +17,8 @@
                 EU Electricity Generation
             </span>
             <div class="nav-links">
-                <a href="index.html" class="active">Home</a>
-                <a href="live.html">Intraday</a>
+                <a href="index.html">Home</a>
+                <a href="live.html" class="active">Intraday</a>
                 <a href="yesterday.html">Yesterday</a>
                 <a href="monthly.html">Monthly</a>
                 <a href="trends.html">Trends</a>
@@ -24,161 +27,345 @@
         </div>
     </nav>
 
-    <div class="container">
-        <!-- Four main navigation cards -->
-        <!--
-        <div class="cards-grid-pro">
-            <div class="feature-card-pro">
-                <div class="card-header">
-                    <h2>Intraday</h2>
-                    <span class="update-badge">Updates hourly</span>
-                </div>
-                <p class="card-description">Live electricity generation</p>
-                <a href="live.html" class="card-button-pro">View Intraday Data →</a>
+    <div class="container" style="margin-bottom: 20px;">
+        <!-- DESKTOP SIDE-BY-SIDE LAYOUT (chart left, selector right) -->
+        <div class="live-desktop-layout">
+            <div class="live-chart-column">
+                        <!-- DYNAMIC CHART DISPLAY -->
+                        <div id="chart-display" class="chart-container">
+                            <!-- Charts will be loaded here by JavaScript -->
+                        </div>
             </div>
 
-            <div class="feature-card-pro">
-                <div class="card-header">
-                    <h2>Yesterday</h2>
-                    <span class="update-badge">Updates daily</span>
-                </div>
-                <p class="card-description">Yesterday's electricity generation</p>
-                <a href="yesterday.html" class="card-button-pro">View Yesterday's Data →</a>
-            </div>
+            <div class="live-selector-column">
+                        <!-- COMPACT SELECTOR BOX -->
+                        <div class="compact-selector-box">
+                            <!-- Display Toggle -->
+                            <div class="selector-item selector-item-toggle">
+                                <div class="toggle-group-compact">
+                                    <button id="toggle-percentage" class="toggle-btn-compact active" onclick="showPercentagePlot()">
+                                        Relative Generation
+                                    </button>
+                                    <button id="toggle-absolute" class="toggle-btn-compact" onclick="showAbsolutePlot()">
+                                        Absolute Generation
+                                    </button>
+                                </div>
+                            </div>
 
-            <div class="feature-card-pro">
-                <div class="card-header">
-                    <h2>Monthly</h2>
-                    <span class="update-badge">Updates daily</span>
-                </div>
-                <p class="card-description">Monthly electricity generation</p>
-                <a href="monthly.html" class="card-button-pro">View Monthly Data →</a>
-            </div>
+                            <!-- Country/Region Selector - Custom Dropdown with Flags -->
+                            <div class="selector-item">
+                                <div class="custom-select-container" id="country-select-custom">
+                                    <!-- Trigger -->
+                                    <div class="custom-select-trigger" aria-label="Country/Region">
+                                        <img src="flags/EU.svg" alt="EU flag">
+                                        <span class="label">European Union</span>
+                                        <span class="arrow"></span>
+                                    </div>
+                    
+                                    <!-- Dropdown -->
+                                    <div class="custom-select-dropdown">
+                                        <!-- EU -->
+                                        <div class="custom-select-group">
+                                            <div class="custom-select-option selected" data-value="EU" data-flag="flags/EU.svg">
+                                                <img src="flags/EU.svg" alt="EU">
+                                                <span>European Union</span>
+                                            </div>
+                                        </div>
 
-            <div class="feature-card-pro">
-                <div class="card-header">
-                    <h2>Trends</h2>
-                    <span class="update-badge">Updates daily</span>
-                </div>
-                <p class="card-description">Electricity generation trends</p>
-                <a href="trends.html" class="card-button-pro">View Trends →</a>
+                                        <!-- EU Member States (alphabetical) -->
+                                        <div class="custom-select-group">
+                                            <div class="custom-select-group-label">EU Member States</div>
+                                            <div class="custom-select-option" data-value="AT" data-flag="flags/AT.svg">
+                                                <img src="flags/AT.svg" alt="AT">
+                                                <span>Austria</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="BE" data-flag="flags/BE.svg">
+                                                <img src="flags/BE.svg" alt="BE">
+                                                <span>Belgium</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="BG" data-flag="flags/BG.svg">
+                                                <img src="flags/BG.svg" alt="BG">
+                                                <span>Bulgaria</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="HR" data-flag="flags/HR.svg">
+                                                <img src="flags/HR.svg" alt="HR">
+                                                <span>Croatia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="CY" data-flag="flags/CY.svg">
+                                                <img src="flags/CY.svg" alt="CY">
+                                                <span>Cyprus</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="CZ" data-flag="flags/CZ.svg">
+                                                <img src="flags/CZ.svg" alt="CZ">
+                                                <span>Czechia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="DK" data-flag="flags/DK.svg">
+                                                <img src="flags/DK.svg" alt="DK">
+                                                <span>Denmark</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="EE" data-flag="flags/EE.svg">
+                                                <img src="flags/EE.svg" alt="EE">
+                                                <span>Estonia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="FI" data-flag="flags/FI.svg">
+                                                <img src="flags/FI.svg" alt="FI">
+                                                <span>Finland</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="FR" data-flag="flags/FR.svg">
+                                                <img src="flags/FR.svg" alt="FR">
+                                                <span>France</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="DE" data-flag="flags/DE.svg">
+                                                <img src="flags/DE.svg" alt="DE">
+                                                <span>Germany</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="GR" data-flag="flags/GR.svg">
+                                                <img src="flags/GR.svg" alt="GR">
+                                                <span>Greece</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="HU" data-flag="flags/HU.svg">
+                                                <img src="flags/HU.svg" alt="HU">
+                                                <span>Hungary</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="IE" data-flag="flags/IE.svg">
+                                                <img src="flags/IE.svg" alt="IE">
+                                                <span>Ireland</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="IT" data-flag="flags/IT.svg">
+                                                <img src="flags/IT.svg" alt="IT">
+                                                <span>Italy</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="LV" data-flag="flags/LV.svg">
+                                                <img src="flags/LV.svg" alt="LV">
+                                                <span>Latvia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="LT" data-flag="flags/LT.svg">
+                                                <img src="flags/LT.svg" alt="LT">
+                                                <span>Lithuania</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="LU" data-flag="flags/LU.svg">
+                                                <img src="flags/LU.svg" alt="LU">
+                                                <span>Luxembourg</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="MT" data-flag="flags/MT.svg">
+                                                <img src="flags/MT.svg" alt="MT">
+                                                <span>Malta</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="NL" data-flag="flags/NL.svg">
+                                                <img src="flags/NL.svg" alt="NL">
+                                                <span>Netherlands</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="PL" data-flag="flags/PL.svg">
+                                                <img src="flags/PL.svg" alt="PL">
+                                                <span>Poland</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="PT" data-flag="flags/PT.svg">
+                                                <img src="flags/PT.svg" alt="PT">
+                                                <span>Portugal</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="RO" data-flag="flags/RO.svg">
+                                                <img src="flags/RO.svg" alt="RO">
+                                                <span>Romania</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="SK" data-flag="flags/SK.svg">
+                                                <img src="flags/SK.svg" alt="SK">
+                                                <span>Slovakia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="SI" data-flag="flags/SI.svg">
+                                                <img src="flags/SI.svg" alt="SI">
+                                                <span>Slovenia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="ES" data-flag="flags/ES.svg">
+                                                <img src="flags/ES.svg" alt="ES">
+                                                <span>Spain</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="SE" data-flag="flags/SE.svg">
+                                                <img src="flags/SE.svg" alt="SE">
+                                                <span>Sweden</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Other European Countries (alphabetical) -->
+                                        <div class="custom-select-group">
+                                            <div class="custom-select-group-label">Other European Countries</div>
+                                            <div class="custom-select-option disabled" data-value="AL" data-flag="flags/AL.svg">
+                                                <img src="flags/AL.svg" alt="AL">
+                                                <span>Albania</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="AM" data-flag="flags/AM.svg">
+                                                <img src="flags/AM.svg" alt="AM">
+                                                <span>Armenia</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="AZ" data-flag="flags/AZ.svg">
+                                                <img src="flags/AZ.svg" alt="AZ">
+                                                <span>Azerbaijan</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="BA" data-flag="flags/BA.svg">
+                                                <img src="flags/BA.svg" alt="BA">
+                                                <span>Bosnia and Herzegovina</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="GE" data-flag="flags/GE.svg">
+                                                <img src="flags/GE.svg" alt="GE">
+                                                <span>Georgia</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="IS" data-flag="flags/IS.svg">
+                                                <img src="flags/IS.svg" alt="IS">
+                                                <span>Iceland</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="XK" data-flag="flags/XK.svg">
+                                                <img src="flags/XK.svg" alt="XK">
+                                                <span>Kosovo</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="MD" data-flag="flags/MD.svg">
+                                                <img src="flags/MD.svg" alt="MD">
+                                                <span>Moldova</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="ME" data-flag="flags/ME.svg">
+                                                <img src="flags/ME.svg" alt="ME">
+                                                <span>Montenegro</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="MK" data-flag="flags/MK.svg">
+                                                <img src="flags/MK.svg" alt="MK">
+                                                <span>North Macedonia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="NO" data-flag="flags/NO.svg">
+                                                <img src="flags/NO.svg" alt="NO">
+                                                <span>Norway</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="RS" data-flag="flags/RS.svg">
+                                                <img src="flags/RS.svg" alt="RS">
+                                                <span>Serbia</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="CH" data-flag="flags/CH.svg">
+                                                <img src="flags/CH.svg" alt="CH">
+                                                <span>Switzerland</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="TR" data-flag="flags/TR.svg">
+                                                <img src="flags/TR.svg" alt="TR">
+                                                <span>Turkey</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="UA" data-flag="flags/UA.svg">
+                                                <img src="flags/UA.svg" alt="UA">
+                                                <span>Ukraine</span>
+                                            </div>
+                                            <div class="custom-select-option disabled" data-value="GB" data-flag="flags/GB.svg">
+                                                <img src="flags/GB.svg" alt="GB">
+                                                <span>United Kingdom</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Energy Source Selector - Custom Dropdown -->
+                            <div class="selector-item">
+                                <div class="custom-select-container" id="source-select-custom">
+                                    <!-- Trigger -->
+                                    <div class="custom-select-trigger" aria-label="Energy Source">
+                                        <span class="color-dot" style="background-color: #00CED1;"></span>
+                                        <span class="label">Renewables</span>
+                                        <span class="arrow"></span>
+                                    </div>
+                    
+                                    <!-- Dropdown -->
+                                    <div class="custom-select-dropdown">
+                                        <!-- Aggregates -->
+                                        <div class="custom-select-group">
+                                            <div class="custom-select-group-label">Aggregates</div>
+                                            <div class="custom-select-option" data-value="total-generation" data-color="#000000">
+                                                <span class="color-dot" style="background-color: #000000;"></span>
+                                                <span>Total Generation</span>
+                                            </div>
+                                            <div class="custom-select-option selected" data-value="all-renewables" data-color="#00CED1">
+                                                <span class="color-dot" style="background-color: #00CED1;"></span>
+                                                <span>Renewables</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="all-non-renewables" data-color="#C9852B">
+                                                <span class="color-dot" style="background-color: #C9852B;"></span>
+                                                <span>Non-Renewables</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="all-low-emission" data-color="#007A7F">
+                                                <span class="color-dot" style="background-color: #007A7F;"></span>
+                                                <span>Low Emission</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="all-high-emission" data-color="#5A3A22">
+                                                <span class="color-dot" style="background-color: #5A3A22;"></span>
+                                                <span>High Emission</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Individual Sources -->
+                                        <div class="custom-select-group">
+                                            <div class="custom-select-group-label">Individual Sources</div>
+                                            <div class="custom-select-option" data-value="wind" data-color="#228B22">
+                                                <span class="color-dot" style="background-color: #228B22;"></span>
+                                                <span>Wind</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="hydro" data-color="#1E90FF">
+                                                <span class="color-dot" style="background-color: #1E90FF;"></span>
+                                                <span>Hydro</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="solar" data-color="#FFD700">
+                                                <span class="color-dot" style="background-color: #FFD700;"></span>
+                                                <span>Solar</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="biomass" data-color="#9ACD32">
+                                                <span class="color-dot" style="background-color: #9ACD32;"></span>
+                                                <span>Biomass</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="geothermal" data-color="#708090">
+                                                <span class="color-dot" style="background-color: #708090;"></span>
+                                                <span>Geothermal</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="nuclear" data-color="#8B4513">
+                                                <span class="color-dot" style="background-color: #8B4513;"></span>
+                                                <span>Nuclear</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="gas" data-color="#FF1493">
+                                                <span class="color-dot" style="background-color: #FF1493;"></span>
+                                                <span>Gas</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="coal" data-color="#8B008B">
+                                                <span class="color-dot" style="background-color: #8B008B;"></span>
+                                                <span>Coal</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="waste" data-color="#808000">
+                                                <span class="color-dot" style="background-color: #808000;"></span>
+                                                <span>Waste</span>
+                                            </div>
+                                            <div class="custom-select-option" data-value="oil" data-color="#191970">
+                                                <span class="color-dot" style="background-color: #191970;"></span>
+                                                <span>Oil</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="chart-info-bar" class="chart-info-bar">
+                            <button id="download-btn" class="download-btn" onclick="downloadChart()" title="Download current chart">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span>Download Chart</span>
+                            </button>
+                            <button id="refresh-btn" class="refresh-btn" onclick="refreshChart()" title="Refresh chart">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                <span>Refresh</span>
+                            </button>
+                            <span id="last-update" class="timestamp">
+                                <!-- Last update timestamp will be loaded here -->
+                            </span>
+                        </div>
             </div>
         </div>
-        -->
-
-        <!-- Electricity Mix Summary Table -->
-        <section class="summary-table-section-pro">
-
-            <!-- DESKTOP SIDE-BY-SIDE LAYOUT (table left, controls right) -->
-            <div class="live-desktop-layout">
-                <div class="live-chart-column">
-                                <h1 class="table-section-title-pro">Electricity Generation</h1>
-                                <div id="summary-table-container">
-                                    <div class="loading-message-pro">Loading summary data...</div>
-                                </div>
-                </div>
-
-                <div class="live-selector-column">
-                                <div class="table-controls-pro">
-                                    <!-- Country Selector -->
-                                    <div class="country-selector-group">
-                                        <div class="custom-select-container" id="country-select-custom" style="display: inline-block; min-width: 250px;">
-                                            <!-- Trigger -->
-                                            <div class="custom-select-trigger" aria-label="Country/Region">
-                                                <img src="flags/EU.svg" alt="EU flag">
-                                                <span class="label">European Union</span>
-                                                <span class="arrow"></span>
-                                            </div>
-                        
-                                            <!-- Dropdown -->
-                                            <div class="custom-select-dropdown">
-                                            <!-- EU -->
-                                                <div class="custom-select-group">
-                                                    <div class="custom-select-option selected" data-value="EU" data-flag="flags/EU.svg">
-                                                        <img src="flags/EU.svg" alt="EU">
-                                                        <span>European Union</span>
-                                                    </div>
-                                                </div>
-                                                <!-- EU Member States (alphabetical) -->
-                                                <div class="custom-select-group">
-                                                    <div class="custom-select-group-label">EU Member States</div>
-                                                    <div class="custom-select-option" data-value="AT" data-flag="flags/AT.svg"><img src="flags/AT.svg" alt="AT"><span>Austria</span></div>
-                                                    <div class="custom-select-option" data-value="BE" data-flag="flags/BE.svg"><img src="flags/BE.svg" alt="BE"><span>Belgium</span></div>
-                                                    <div class="custom-select-option" data-value="BG" data-flag="flags/BG.svg"><img src="flags/BG.svg" alt="BG"><span>Bulgaria</span></div>
-                                                    <div class="custom-select-option" data-value="HR" data-flag="flags/HR.svg"><img src="flags/HR.svg" alt="HR"><span>Croatia</span></div>
-                                                    <div class="custom-select-option" data-value="CY" data-flag="flags/CY.svg"><img src="flags/CY.svg" alt="CY"><span>Cyprus</span></div>
-                                                    <div class="custom-select-option" data-value="CZ" data-flag="flags/CZ.svg"><img src="flags/CZ.svg" alt="CZ"><span>Czechia</span></div>
-                                                    <div class="custom-select-option" data-value="DK" data-flag="flags/DK.svg"><img src="flags/DK.svg" alt="DK"><span>Denmark</span></div>
-                                                    <div class="custom-select-option" data-value="EE" data-flag="flags/EE.svg"><img src="flags/EE.svg" alt="EE"><span>Estonia</span></div>
-                                                    <div class="custom-select-option" data-value="FI" data-flag="flags/FI.svg"><img src="flags/FI.svg" alt="FI"><span>Finland</span></div>
-                                                    <div class="custom-select-option" data-value="FR" data-flag="flags/FR.svg"><img src="flags/FR.svg" alt="FR"><span>France</span></div>
-                                                    <div class="custom-select-option" data-value="DE" data-flag="flags/DE.svg"><img src="flags/DE.svg" alt="DE"><span>Germany</span></div>
-                                                    <div class="custom-select-option" data-value="GR" data-flag="flags/GR.svg"><img src="flags/GR.svg" alt="GR"><span>Greece</span></div>
-                                                    <div class="custom-select-option" data-value="HU" data-flag="flags/HU.svg"><img src="flags/HU.svg" alt="HU"><span>Hungary</span></div>
-                                                    <div class="custom-select-option" data-value="IE" data-flag="flags/IE.svg"><img src="flags/IE.svg" alt="IE"><span>Ireland</span></div>
-                                                    <div class="custom-select-option" data-value="IT" data-flag="flags/IT.svg"><img src="flags/IT.svg" alt="IT"><span>Italy</span></div>
-                                                    <div class="custom-select-option" data-value="LV" data-flag="flags/LV.svg"><img src="flags/LV.svg" alt="LV"><span>Latvia</span></div>
-                                                    <div class="custom-select-option" data-value="LT" data-flag="flags/LT.svg"><img src="flags/LT.svg" alt="LT"><span>Lithuania</span></div>
-                                                    <div class="custom-select-option" data-value="LU" data-flag="flags/LU.svg"><img src="flags/LU.svg" alt="LU"><span>Luxembourg</span></div>
-                                                    <div class="custom-select-option" data-value="MT" data-flag="flags/MT.svg"><img src="flags/MT.svg" alt="MT"><span>Malta</span></div>
-                                                    <div class="custom-select-option" data-value="NL" data-flag="flags/NL.svg"><img src="flags/NL.svg" alt="NL"><span>Netherlands</span></div>
-                                                    <div class="custom-select-option" data-value="PL" data-flag="flags/PL.svg"><img src="flags/PL.svg" alt="PL"><span>Poland</span></div>
-                                                    <div class="custom-select-option" data-value="PT" data-flag="flags/PT.svg"><img src="flags/PT.svg" alt="PT"><span>Portugal</span></div>
-                                                    <div class="custom-select-option" data-value="RO" data-flag="flags/RO.svg"><img src="flags/RO.svg" alt="RO"><span>Romania</span></div>
-                                                    <div class="custom-select-option" data-value="SK" data-flag="flags/SK.svg"><img src="flags/SK.svg" alt="SK"><span>Slovakia</span></div>
-                                                    <div class="custom-select-option" data-value="SI" data-flag="flags/SI.svg"><img src="flags/SI.svg" alt="SI"><span>Slovenia</span></div>
-                                                    <div class="custom-select-option" data-value="ES" data-flag="flags/ES.svg"><img src="flags/ES.svg" alt="ES"><span>Spain</span></div>
-                                                    <div class="custom-select-option" data-value="SE" data-flag="flags/SE.svg"><img src="flags/SE.svg" alt="SE"><span>Sweden</span></div>
-                                                </div>
-                                                <!-- Other European Countries (alphabetical) -->
-                                                <div class="custom-select-group">
-                                                    <div class="custom-select-group-label">Other European Countries</div>
-                                                    <div class="custom-select-option disabled" data-value="AL" data-flag="flags/AL.svg"><img src="flags/AL.svg" alt="AL"><span>Albania</span></div>
-                                                    <div class="custom-select-option disabled" data-value="AM" data-flag="flags/AM.svg"><img src="flags/AM.svg" alt="AM"><span>Armenia</span></div>
-                                                    <div class="custom-select-option disabled" data-value="AZ" data-flag="flags/AZ.svg"><img src="flags/AZ.svg" alt="AZ"><span>Azerbaijan</span></div>
-                                                    <div class="custom-select-option" data-value="BA" data-flag="flags/BA.svg"><img src="flags/BA.svg" alt="BA"><span>Bosnia and Herzegovina</span></div>
-                                                    <div class="custom-select-option" data-value="GE" data-flag="flags/GE.svg"><img src="flags/GE.svg" alt="GE"><span>Georgia</span></div>
-                                                    <div class="custom-select-option disabled" data-value="IS" data-flag="flags/IS.svg"><img src="flags/IS.svg" alt="IS"><span>Iceland</span></div>
-                                                    <div class="custom-select-option" data-value="XK" data-flag="flags/XK.svg"><img src="flags/XK.svg" alt="XK"><span>Kosovo</span></div>
-                                                    <div class="custom-select-option" data-value="MD" data-flag="flags/MD.svg"><img src="flags/MD.svg" alt="MD"><span>Moldova</span></div>
-                                                    <div class="custom-select-option" data-value="ME" data-flag="flags/ME.svg"><img src="flags/ME.svg" alt="ME"><span>Montenegro</span></div>
-                                                    <div class="custom-select-option" data-value="MK" data-flag="flags/MK.svg"><img src="flags/MK.svg" alt="MK"><span>North Macedonia</span></div>
-                                                    <div class="custom-select-option" data-value="NO" data-flag="flags/NO.svg"><img src="flags/NO.svg" alt="NO"><span>Norway</span></div>
-                                                    <div class="custom-select-option" data-value="RS" data-flag="flags/RS.svg"><img src="flags/RS.svg" alt="RS"><span>Serbia</span></div>
-                                                    <div class="custom-select-option" data-value="CH" data-flag="flags/CH.svg"><img src="flags/CH.svg" alt="CH"><span>Switzerland</span></div>
-                                                    <div class="custom-select-option disabled" data-value="TR" data-flag="flags/TR.svg"><img src="flags/TR.svg" alt="TR"><span>Turkey</span></div>
-                                                    <div class="custom-select-option disabled" data-value="UA" data-flag="flags/UA.svg"><img src="flags/UA.svg" alt="UA"><span>Ukraine</span></div>
-                                                    <div class="custom-select-option disabled" data-value="GB" data-flag="flags/GB.svg"><img src="flags/GB.svg" alt="GB"><span>United Kingdom</span></div>
-                                                </div>
-                                            </div>
-                                    </div>
-                                </div>
-
-                                    <!-- Display Toggle -->
-                                    <div class="toggle-group">
-                                        <button id="toggle-percentage" class="toggle-btn-pro active" onclick="showPercentage()">
-                                            Relative Generation
-                                        </button>
-                                        <button id="toggle-absolute" class="toggle-btn-pro" onclick="showAbsolute()">
-                                            Absolute Generation
-                                        </button>
-                                        <button id="toggle-change-previous" class="toggle-btn-pro" onclick="showChangePreviousYear()">
-                                            <span id="change-previous-year-label">Change from Previous Year</span>
-                                        </button>
-                                        <button id="toggle-change-two-years-ago" class="toggle-btn-pro" onclick="showChangeTwoYearsAgo()">
-                                            <span id="change-two-years-ago-label">Change from 2 Years Ago</span>
-                                        </button>
-                                        <button id="toggle-change" class="toggle-btn-pro" onclick="showChange()">
-                                            Change from 2015
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div id="table-timestamp" class="table-footer-pro"></div>
-                </div>
-            </div>
-        </section>
-
     </div>
 
     <footer>
@@ -189,10 +376,7 @@
     </footer>
 
     <script>
-
         // ===== CUSTOM SELECT CLASS =====
-        let countrySelect;
-        
         class CustomSelect {
             constructor(containerId) {
                 this.container = document.getElementById(containerId);
@@ -217,6 +401,7 @@
                         e.stopPropagation();
                         const value = option.dataset.value;
                         const flag = option.dataset.flag;
+                        // Get text from the last span (not color-dot span)
                         const spans = option.querySelectorAll('span');
                         const text = spans.length > 1 ? spans[spans.length - 1].textContent : option.querySelector('span').textContent;
                         this.select(value, flag, text);
@@ -269,14 +454,25 @@
             }
 
             select(value, flag, text) {
+                // Update trigger
                 const img = this.trigger.querySelector('img');
+                const colorDot = this.trigger.querySelector('.color-dot');
                 
                 if (img && flag) {
+                    // Country select with flag
                     img.src = flag;
+                } else if (colorDot) {
+                    // Source select with color dot
+                    const option = this.container.querySelector(`[data-value="${value}"]`);
+                    const color = option ? option.getAttribute('data-color') : null;
+                    if (color) {
+                        colorDot.style.backgroundColor = color;
+                    }
                 }
                 
                 this.trigger.querySelector('.label').textContent = text;
                 
+                // Update selected state
                 this.options.forEach(opt => opt.classList.remove('selected'));
                 const selected = this.container.querySelector(`[data-value="${value}"]`);
                 if (selected) selected.classList.add('selected');
@@ -284,11 +480,26 @@
                 this.selectedValue = value;
                 this.close();
                 
-                updateTable();
+                // Call existing updateCharts function
+                updateCharts();
             }
 
             getValue() {
                 return this.selectedValue;
+            }
+
+            setValue(value) {
+                const option = Array.from(this.options).find(opt => 
+                    opt.getAttribute('data-value') === value
+                );
+                
+                if (option && !option.classList.contains('disabled')) {
+                    const flag = option.getAttribute('data-flag');
+                    // Get text from the last span (not color-dot span)
+                    const spans = option.querySelectorAll('span');
+                    const text = spans.length > 1 ? spans[spans.length - 1].textContent : option.querySelector('span').textContent;
+                    this.select(value, flag, text);
+                }
             }
 
             navigateOptions(direction) {
@@ -296,12 +507,14 @@
                 const currentIndex = optionsArray.findIndex(opt => opt.classList.contains('selected'));
                 let newIndex = currentIndex + direction;
                 
+                // Wrap around
                 if (newIndex < 0) newIndex = optionsArray.length - 1;
                 if (newIndex >= optionsArray.length) newIndex = 0;
                 
                 const newOption = optionsArray[newIndex];
                 newOption.scrollIntoView({ block: 'nearest' });
                 
+                // Simulate hover for keyboard navigation
                 optionsArray.forEach(opt => {
                     opt.style.background = '';
                     opt.classList.remove('keyboard-focused');
@@ -311,713 +524,386 @@
             }
         }
 
-        // Dynamic year calculation
-        const currentYear = new Date().getFullYear();
-        const previousYear = currentYear - 1;
-        const twoYearsAgo = currentYear - 2;
+        // Initialize custom select
+        let countrySelect;
+        let sourceSelect;
         
-        // Cache for full JSON data
-        let allCountriesData = null;
-        
-        // Load summary data - loads entire nested JSON once
-        function loadSummaryData() {
-            fetch('plots/energy_summary_table.json')
-                .then(response => response.json())
-                .then(data => {
-                    // Cache the full nested structure
-                    allCountriesData = data;
-                    console.log('Loaded data for countries:', Object.keys(data));
-                    
-                    // Display default country (EU)
-                    updateTable();
-                })
-                .catch(error => {
-                    console.error('Error loading summary data:', error);
-                    document.getElementById('summary-table-container').innerHTML = '<div class="error-message-pro">Failed to load summary data</div>';
-                });
-        }
-        
-        // Update table based on selected country
-        function updateTable() {
-            if (!allCountriesData) {
-                console.error('Data not loaded yet');
-                return;
-            }
-            
-            const countryId = countrySelect.getValue();
-            const countryData = allCountriesData[countryId];
-            
-
-            if (!countryData) {
-                console.error(`No data found for country: ${countryId}`);
-                document.getElementById('summary-table-container').innerHTML = 
-                    `<div class="error-message-pro">Data not available for ${countryId}</div>`;
-                return;
-            }
-            
-            // Display table for selected country
-            displaySummaryTable(countryData);
-            
-            // Preserve current toggle state
-            const activeButton = document.querySelector('.toggle-btn-pro.active');
-            if (activeButton) {
-                const buttonId = activeButton.id;
-                switch(buttonId) {
-                    case 'toggle-percentage':
-                        showPercentage();
-                        break;
-                    case 'toggle-absolute':
-                        showAbsolute();
-                        break;
-                    case 'toggle-change':
-                        showChange();
-                        break;
-                    case 'toggle-change-previous':
-                        showChangePreviousYear();
-                        break;
-                    case 'toggle-change-two-years-ago':
-                        showChangeTwoYearsAgo();
-                        break;
-                }
-            }
-        }
-
-        const SOURCE_COLORS = {
-            'Solar':              '#FFD700',
-            'Wind':               '#228B22',
-            'Hydro':              '#1E90FF',
-            'Biomass':            '#9ACD32',
-            'Geothermal':         '#708090',
-            'Gas':                '#FF1493',
-            'Coal':               '#8B008B',
-            'Nuclear':            '#8B4513',
-            'Oil':                '#191970',
-            'Waste':              '#808000',
-            'All Renewables':     '#00CED1',
-            'Renewables':         '#00CED1',
-            'All Non-Renewables': '#C9852B',
-            'Non-Renewables':     '#C9852B',
-            'All Low Emission':   '#007A7F',
-            'Low Emission':       '#007A7F',
-            'All High Emission':  '#5A3A22',
-            'High Emission':      '#5A3A22',
-            'Total Generation':   '#000000',
+        // Energy source configurations
+        const sources = {
+            'solar': 'Solar',
+            'wind': 'Wind',
+            'hydro': 'Hydro',
+            'biomass': 'Biomass',
+            'geothermal': 'Geothermal',
+            'gas': 'Gas',
+            'coal': 'Coal',
+            'nuclear': 'Nuclear',
+            'oil': 'Oil',
+            'waste': 'Waste',
+            'all-renewables': 'Renewables',
+            'all-non-renewables': 'Non-Renewables',
+            'all-low-emission': 'Low Emission',
+            'all-high-emission': 'High Emission',
+            'total-generation': 'Total Generation'
         };
 
-        // Display summary table
-        function displaySummaryTable(data) {
-            // Pre-compute max values per column for data bars
-            const cols = ['yesterday', 'last_week', 'ytd_current', 'year_previous'];
-            const maxPct = {}, maxTwh = {}, colUnit = {};
-            // Bars are scaled to the largest value in the column, which is now Total Generation
-            // (100% / the biggest number), so every bar reads as a share of the whole.
-            cols.forEach(col => {
-                maxPct[col] = Math.max(...data.sources.map(s => parseFloat(s[col]?.percentage) || 0));
-                maxTwh[col] = Math.max(...data.sources.map(s => parseFloat(s[col]?.twh) || 0));
-                // Whole column shares one unit, decided by its largest value --
-                // mixing GWh and TWh row-to-row in the same column looked odd.
-                colUnit[col] = maxTwh[col] < 1 ? 'GWh' : 'TWh';
-            });
+        // Drive links cache
+        let driveLinks = null;
 
-            function dataBar(value, max, color) {
-                if (!value || !max) return '';
-                const pct = Math.min(100, (parseFloat(value) / max) * 100);
-                return `background: linear-gradient(to right, ${color}40 ${pct}%, transparent ${pct}%)`;
-            }
-
-            // Round (not truncate) to a max of 4 total digits combined
-            // across the integer and decimal parts -- e.g. 1234.56 becomes
-            // 1235 (integer alone already uses the full budget), while
-            // 731.34 becomes 731.3 (3 integer digits leaves room for 1
-            // decimal). Never adds decimals beyond what's already shown.
-            function truncateToMaxDigits(value, currentDecimals, maxTotalDigits = 4) {
-                const integerDigits = Math.max(1, Math.floor(Math.abs(value)).toString().length);
-                const allowedDecimals = Math.max(0, Math.min(currentDecimals, maxTotalDigits - integerDigits));
-                const factor = Math.pow(10, allowedDecimals);
-                const rounded = Math.round(value * factor) / factor;
-                return rounded.toFixed(allowedDecimals);
-            }
-
-            // Format one value using the unit already decided for its column.
-            function formatAbsolute(d, unit) {
-                if (d?.gwh === undefined) return '—';
-                const gwh = typeof d.gwh === 'number' ? d.gwh : parseFloat(d.gwh);
-                if (isNaN(gwh)) return '—';
-                if (unit === 'GWh') {
-                    return truncateToMaxDigits(gwh, 1) + ' GWh';
-                }
-                const twh = d?.twh !== undefined ? (typeof d.twh === 'number' ? d.twh : parseFloat(d.twh)) : gwh / 1000;
-                return truncateToMaxDigits(twh, 2) + ' TWh';
-            }
-
-            function changeColor(val) {
-                if (!val || val === '—' || val === '') return '';
-                const num = parseFloat(val);
-                if (isNaN(num)) return '';
-                if (num === 0) return 'color:#888888;';
-                // Scale opacity 0-1 based on magnitude, cap at ±15%
-                const intensity = Math.min(Math.abs(num) / 15, 1);
-                if (num > 0) {
-                    // Green: interpolate from #888 (neutral) to #1a7a3c (full green)
-                    const r = Math.round(136 - intensity * (136 - 26));
-                    const g = Math.round(136 + intensity * (122 - 136));
-                    const b = Math.round(136 - intensity * (136 - 60));
-                    return `color:rgb(${r},${g},${b});font-weight:${intensity > 0.3 ? 600 : 400};`;
-                } else {
-                    // Red: interpolate from #888 (neutral) to #c53030 (full red)
-                    const r = Math.round(136 + intensity * (197 - 136));
-                    const g = Math.round(136 - intensity * (136 - 48));
-                    const b = Math.round(136 - intensity * (136 - 48));
-                    return `color:rgb(${r},${g},${b});font-weight:${intensity > 0.3 ? 600 : 400};`;
-                }
-            }
-
-            function colorDot(sourceName) {
-                const color = SOURCE_COLORS[sourceName] || '#888';
-                return `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle;flex-shrink:0;"></span>`;
-            }
-
-            let html = '<table class="summary-table-pro">';
+        // Load Drive links from JSON
+        async function loadDriveLinks() {
+            if (driveLinks) return driveLinks;
             
-            // Header
-            html += `
-                <thead>
-                    <tr>
-                        <th>Source</th>
-                        <th>Yesterday</th>
-                        <th>Last Week</th>
-                        <th>${currentYear} YTD</th>
-                        <th>${previousYear}</th>
-                    </tr>
-                </thead>
-                <tbody>
-            `;
-            
-            // Data rows
-            const colData = {
-                yesterday: 'yesterday',
-                last_week: 'last_week',
-                ytd: 'ytd_current',
-                prev: 'year_previous'
-            };
-
-            // Two layouts, chosen from the data itself:
-            //  - stacked: all aggregates first (Total, Renewables, Non-Renewables, Low Emission,
-            //    High Emission), then the 10 individual sources as one striped block.
-            //  - sectioned: each aggregate heads its own sources, as the table always looked.
-            //    Used whenever the data is still in that older order (for example before the new
-            //    rows exist for a country), so the table never gets stray dividers.
-            const isAggregateSource = s => (s.category || '').startsWith('aggregate') ||
-                ['All Renewables', 'Renewables', 'All Non-Renewables', 'Non-Renewables'].includes(s.source);
-            const firstSourceIdx = data.sources.findIndex(s => !isAggregateSource(s));
-            const lastAggregateIdx = data.sources.map(isAggregateSource).lastIndexOf(true);
-            const stacked = firstSourceIdx === -1 || lastAggregateIdx < firstSourceIdx;
-            const sectionRowCount = {renewable: 0, 'non-renewable': 0};
-            data.sources.forEach((source, idx) => {
-                const isAggregate = isAggregateSource(source);
-                const rowClass = isAggregate ? 'row-aggregate-pro' : 'row-source-pro';
-                let altClass = '';
-                if (stacked) {
-                    // One alternation runs through the whole table, aggregates included
-                    altClass = (idx + 1) % 2 === 0 ? ' row-even' : ' row-odd';
-                    if (isAggregate) {
-                        // last aggregate row: draw the divider rule under it
-                        const next = data.sources[idx + 1];
-                        if (next && !isAggregateSource(next)) altClass += ' block-end';
-                    }
-                } else {
-                    // sectioned: stripe each section on its own
-                    const cat = source.category || '';
-                    const section = (cat === 'renewable' || cat === 'aggregate-renewable') ? 'renewable' : 'non-renewable';
-                    altClass = ' ' + section;
-                    if (!isAggregate) {
-                        sectionRowCount[section]++;
-                        altClass += sectionRowCount[section] % 2 === 0 ? ' row-even' : ' row-odd';
-                    }
-                }
-                const color = SOURCE_COLORS[source.source] || '#888';
-
-                html += `<tr class="${rowClass}${altClass}">`;
-                const displayName = source.source.replace(/^All /, '');
-                html += `<td class="source-name-cell-pro">${colorDot(source.source)}${displayName}</td>`;
-
-                [['yesterday','yesterday'], ['last_week','last_week'], ['ytd_current','ytd_current'], ['year_previous','year_previous']].forEach(([col, key]) => {
-                    const d = source[key];
-                    const pctVal = d?.percentage !== undefined ? d.percentage + '%' : '—';
-                    const absVal = formatAbsolute(d, colUnit[col]);
-                    const pctBar = dataBar(d?.percentage, maxPct[col], color);
-                    const absBar = dataBar(d?.twh, maxTwh[col], color);
-                    const chg2015 = d?.change_from_2015 || '—';
-                    const chgPrevious = d?.change_from_previous_year || '—';
-                    const chgTwoYearsAgo = d?.change_from_two_years_ago || '—';
-                    html += `<td>
-                        <span class="value-pct" style="${pctBar}">${pctVal}</span>
-                        <span class="value-abs" style="display:none;${absBar}">${absVal}</span>
-                        <span class="value-change" style="display:none;${changeColor(chg2015)}">${chg2015}</span>
-                        <span class="value-change-previous" style="display:none;${changeColor(chgPrevious)}">${chgPrevious}</span>
-                        <span class="value-change-two-years-ago" style="display:none;${changeColor(chgTwoYearsAgo)}">${chgTwoYearsAgo}</span>
-                    </td>`;
-                });
-                html += '</tr>';
-            });
-            
-            html += '</tbody></table>';
-            
-            document.getElementById('summary-table-container').innerHTML = html;
-            const timestampEl = document.getElementById('table-timestamp');
-            if (timestampEl) {
-                timestampEl.textContent = `Last updated: ${data.last_updated}`;
+            try {
+                // Add cache-buster to force reload of JSON
+                const cacheBuster = Date.now();
+                const response = await fetch(`plots/drive_links.json?t=${cacheBuster}`);
+                driveLinks = await response.json();
+                
+                // Log JSON info for debugging
+                console.log('📄 JSON loaded at:', new Date().toLocaleTimeString());
+                console.log('Sample URL from JSON:', driveLinks?.EU?.Intraday?.['all-renewables']?.percentage?.direct_url);
+                
+                return driveLinks;
+            } catch (error) {
+                console.error('Failed to load Drive links:', error);
+                return null;
             }
         }
 
-        // Toggle functions
-        function showPercentage() {
-            document.querySelectorAll('.value-pct').forEach(el => el.style.display = 'inline');
-            document.querySelectorAll('.value-abs').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-previous').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-two-years-ago').forEach(el => el.style.display = 'none');
+        // Update charts based on both country and source selection
+        function updateCharts() {
+            const countryId = countrySelect.getValue();
+            const sourceId = sourceSelect.getValue();
+            
+            showSource(sourceId, countryId);
+        }
+
+        // Track if this is initial page load (for cache-busting)
+        let isInitialPageLoad = true;
+
+        // Show source function - loads from Google Drive
+        async function showSource(sourceId, countryId = 'EU') {
+            const sourceName = sources[sourceId];
+            const display = document.getElementById('chart-display');
+            
+            // Clean source ID for lookup (replace hyphens with underscores for compatibility)
+            const cleanId = sourceId.replace(/-/g, '_');
+            
+            // Get Drive URLs
+            const links = await loadDriveLinks();
+            let percentageUrl, absoluteUrl;
+            
+            if (links && links[countryId] && links[countryId].Intraday && links[countryId].Intraday[sourceId]) {
+                // Use Drive direct URLs - exact URL from JSON (which has latest upload)
+                percentageUrl = links[countryId].Intraday[sourceId].percentage.direct_url;
+                absoluteUrl = links[countryId].Intraday[sourceId].absolute.direct_url;
+                
+                // Check for refresh parameter
+                const urlParams = new URLSearchParams(window.location.search);
+                console.log('Current URL params:', window.location.search);
+                console.log('Has refresh param?', urlParams.has('refresh'));
+                
+                // Extract the size from JSON URL for reference
+                const jsonSizeMatch = percentageUrl.match(/sz=w(\d+)/);
+                const jsonSize = jsonSizeMatch ? parseInt(jsonSizeMatch[1]) : 2000;
+                console.log('📌 Size from JSON:', jsonSize);
+                
+                // ALWAYS use timestamp-based size (not just on refresh)
+                console.log('🎯 Using timestamp-based size');
+                
+                // Generate size based on day of year (odd/even) + hour
+                const now = new Date();
+                const startOfYear = new Date(now.getFullYear(), 0, 0);
+                const diff = now - startOfYear;
+                const oneDay = 1000 * 60 * 60 * 24;
+                const dayOfYear = Math.floor(diff / oneDay);  // 1-365
+                
+                const hour = now.getHours();  // 0-23
+                const isOddDay = dayOfYear % 2 === 1;
+                
+                // Odd days: 2000-2023, Even days: 2024-2047
+                const size = 2000 + (isOddDay ? 0 : 24) + hour;
+                
+                console.log(`🕐 Day of year: ${dayOfYear} (${isOddDay ? 'odd' : 'even'}), Hour: ${hour}`);
+                console.log(`🔄 Using timestamp size: w${size}`);
+                console.log(`   Range: ${isOddDay ? '2000-2023 (odd days)' : '2024-2047 (even days)'}`);
+                console.log('Original URL:', percentageUrl);
+                
+                // Replace size in URL
+                percentageUrl = percentageUrl.replace(/sz=w[\d.]+/, `sz=w${size}`);
+                absoluteUrl = absoluteUrl.replace(/sz=w[\d.]+/, `sz=w${size}`);
+                
+                console.log('Modified URL:', percentageUrl);
+            } else {
+                // Fallback to GitHub plots (backward compatibility)
+                const prefix = countryId === 'EU' ? '' : `${countryId.toLowerCase()}_`;
+                percentageUrl = `plots/${prefix}${cleanId}_analysis_percentage.png`;
+                absoluteUrl = `plots/${prefix}${cleanId}_analysis_absolute.png`;
+                
+                // Add cache-buster for GitHub fallback
+                const cacheBuster = Date.now();
+                percentageUrl += `?t=${cacheBuster}`;
+                absoluteUrl += `?t=${cacheBuster}`;
+                
+                console.warn(`Drive link not found for ${countryId}/${sourceId}, using GitHub fallback`);
+            }
+            
+            // Clear the flag after first load
+            isInitialPageLoad = false;
+            
+            // Check CURRENT toggle state before regenerating HTML (preserve user's viewing preference)
+            const absoluteBtn = document.getElementById('toggle-absolute');
+            const isAbsoluteActive = absoluteBtn && absoluteBtn.classList.contains('active');
+            
+            // FORCE IMAGE RECREATION: Destroy and recreate DOM elements to bypass cache
+            // Clear display completely
+            display.innerHTML = '';
+            
+            // Create percentage plot container
+            const percentageContainer = document.createElement('div');
+            percentageContainer.id = 'percentage-plot-container';
+            
+            // Create fresh percentage image element
+            const percentageImg = document.createElement('img');
+            percentageImg.src = percentageUrl;
+            percentageImg.alt = `${sourceName} Percentage`;
+            percentageImg.className = 'chart-img';
+            percentageImg.onerror = function() {
+                handleImageError(this, sourceName, cleanId, 'percentage', countryId);
+            };
+            
+            percentageContainer.appendChild(percentageImg);
+            display.appendChild(percentageContainer);
+            
+            // Create absolute plot container
+            const absoluteContainer = document.createElement('div');
+            absoluteContainer.id = 'absolute-plot-container';
+            absoluteContainer.style.display = 'none';
+            
+            // Create fresh absolute image element
+            const absoluteImg = document.createElement('img');
+            absoluteImg.src = absoluteUrl;
+            absoluteImg.alt = `${sourceName} Absolute Generation`;
+            absoluteImg.className = 'chart-img';
+            absoluteImg.onerror = function() {
+                handleImageError(this, sourceName, cleanId, 'absolute', countryId);
+            };
+            
+            absoluteContainer.appendChild(absoluteImg);
+            display.appendChild(absoluteContainer);
+            
+            // Restore previous toggle state (preserve user's viewing preference)
+            if (isAbsoluteActive) {
+                showAbsolutePlot();
+            } else {
+                showPercentagePlot();
+            }
+            
+            // Only scroll if user manually changed selection (not on page load)
+            if (window.pageYOffset > 0 || document.documentElement.scrollTop > 0) {
+                display.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function handleImageError(img, sourceName, cleanId, plotType, countryId) {
+            // Try GitHub fallback if Drive fails
+            if (img.src.includes('drive.google.com')) {
+                console.warn(`Drive image failed for ${plotType}, trying GitHub fallback`);
+                const prefix = countryId === 'EU' ? '' : `${countryId.toLowerCase()}_`;
+                img.src = `plots/${prefix}${cleanId}_analysis_${plotType}.png`;
+            } else {
+                img.parentElement.innerHTML = `
+                    <div style="background: #fee; color: #c33; padding: 20px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #c33;">
+                        <strong>Plot not available</strong><br>
+                        The ${sourceName} ${plotType} plot is currently unavailable. Please try again later.
+                    </div>
+                `;
+            }
+        }
+
+        // Load timestamp
+        function loadTimestamp() {
+            fetch('plots/last_update.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('last-update').innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('last-update').innerHTML = 'Update time unavailable';
+                });
+        }
+
+        // Refresh current chart
+        function refreshChart() {
+            console.log('🔄 Refresh button clicked!');
+            
+            const countryId = countrySelect.getValue();
+            const sourceId = sourceSelect.getValue();
+            
+            console.log('Current selection:', countryId, sourceId);
+            console.log('Will use timestamp-based size for fresh cache');
+            
+            // Reload page with params
+            const url = new URL(window.location);
+            url.searchParams.set('country', countryId);
+            url.searchParams.set('source', sourceId);
+            url.searchParams.set('refresh', Date.now());
+            
+            console.log('Reloading to:', url.toString());
+            
+            window.location.href = url.toString();
+        }
+
+        // Download current chart
+        function downloadChart() {
+            const countryId = countrySelect.getValue();
+            const sourceId = sourceSelect.getValue();
+            const sourceName = sources[sourceId];
+            const cleanId = sourceId.replace(/-/g, '_');
+            
+            // Determine if percentage or absolute is showing
+            const isAbsolute = document.getElementById('toggle-absolute').classList.contains('active');
+            const plotType = isAbsolute ? 'Absolute' : 'Relative';
+            const plotTypeFile = isAbsolute ? 'absolute' : 'percentage';
+            
+            // Get timestamp from last-update div (format: YYYY-MM-DD HH:MM:SS)
+            const timestampText = document.getElementById('last-update').textContent;
+            const timestampMatch = timestampText.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+            const timestamp = timestampMatch ? `${timestampMatch[1]}_${timestampMatch[2]}${timestampMatch[3]}${timestampMatch[4]}` : new Date().toISOString().slice(0,10);
+            
+            // Construct filename: CountryCode_SourceName_PlotType_Timestamp.png
+            const filename = `${countryId}_${sourceName.replace(/\s+/g, '')}_${plotType}_${timestamp}.png`;
+            
+            // Get the image source
+            const container = isAbsolute ? document.getElementById('absolute-plot-container') : document.getElementById('percentage-plot-container');
+            const img = container.querySelector('img');
+            
+            if (!img || !img.src) {
+                alert('No chart available to download');
+                return;
+            }
+            
+            let downloadUrl = img.src;
+            
+            // Special handling for ALL Google Drive URL formats
+            if (downloadUrl.includes('drive.google.com')) {
+                // Extract file ID from various Drive URL formats
+                let fileId = null;
+                
+                // Format 1: thumbnail?id=FILE_ID
+                if (downloadUrl.includes('thumbnail?id=')) {
+                    fileId = downloadUrl.split('thumbnail?id=')[1].split('&')[0];
+                }
+                // Format 2: uc?export=view&id=FILE_ID or uc?id=FILE_ID&export=view
+                else if (downloadUrl.includes('/uc?')) {
+                    const match = downloadUrl.match(/[?&]id=([^&]+)/);
+                    if (match) fileId = match[1];
+                }
+                // Format 3: file/d/FILE_ID/view
+                else if (downloadUrl.includes('/file/d/')) {
+                    const match = downloadUrl.match(/\/file\/d\/([^\/]+)/);
+                    if (match) fileId = match[1];
+                }
+                
+                // If we found a file ID, construct proper download URL
+                if (fileId) {
+                    downloadUrl = `https://drive.google.com/uc?export=download&id=${fileId}`;
+                    
+                    // Try using download attribute (may work in some browsers for Drive)
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    link.download = filename;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    return;
+                }
+            }
+            
+            // For GitHub/same-origin images, download with custom filename
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Toggle functions for plot type
+        function showPercentagePlot() {
+            const percentageContainer = document.getElementById('percentage-plot-container');
+            const absoluteContainer = document.getElementById('absolute-plot-container');
+            
+            if (percentageContainer && absoluteContainer) {
+                percentageContainer.style.display = 'block';
+                absoluteContainer.style.display = 'none';
+            }
             
             document.getElementById('toggle-percentage').classList.add('active');
             document.getElementById('toggle-absolute').classList.remove('active');
-            document.getElementById('toggle-change').classList.remove('active');
-            document.getElementById('toggle-change-previous').classList.remove('active');
-            document.getElementById('toggle-change-two-years-ago').classList.remove('active');
         }
 
-        function showAbsolute() {
-            document.querySelectorAll('.value-pct').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-abs').forEach(el => el.style.display = 'inline');
-            document.querySelectorAll('.value-change').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-previous').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-two-years-ago').forEach(el => el.style.display = 'none');
+        function showAbsolutePlot() {
+            const percentageContainer = document.getElementById('percentage-plot-container');
+            const absoluteContainer = document.getElementById('absolute-plot-container');
+            
+            if (percentageContainer && absoluteContainer) {
+                percentageContainer.style.display = 'none';
+                absoluteContainer.style.display = 'block';
+            }
             
             document.getElementById('toggle-percentage').classList.remove('active');
             document.getElementById('toggle-absolute').classList.add('active');
-            document.getElementById('toggle-change').classList.remove('active');
-            document.getElementById('toggle-change-previous').classList.remove('active');
-            document.getElementById('toggle-change-two-years-ago').classList.remove('active');
         }
 
-        function showChange() {
-            document.querySelectorAll('.value-pct').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-abs').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change').forEach(el => el.style.display = 'inline');
-            document.querySelectorAll('.value-change-previous').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-two-years-ago').forEach(el => el.style.display = 'none');
-            
-            document.getElementById('toggle-percentage').classList.remove('active');
-            document.getElementById('toggle-absolute').classList.remove('active');
-            document.getElementById('toggle-change').classList.add('active');
-            document.getElementById('toggle-change-previous').classList.remove('active');
-            document.getElementById('toggle-change-two-years-ago').classList.remove('active');
-        }
-
-        function showChangePreviousYear() {
-            document.querySelectorAll('.value-pct').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-abs').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-previous').forEach(el => el.style.display = 'inline');
-            document.querySelectorAll('.value-change-two-years-ago').forEach(el => el.style.display = 'none');
-            
-            document.getElementById('toggle-percentage').classList.remove('active');
-            document.getElementById('toggle-absolute').classList.remove('active');
-            document.getElementById('toggle-change').classList.remove('active');
-            document.getElementById('toggle-change-previous').classList.add('active');
-            document.getElementById('toggle-change-two-years-ago').classList.remove('active');
-        }
-
-        function showChangeTwoYearsAgo() {
-            document.querySelectorAll('.value-pct').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-abs').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-previous').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.value-change-two-years-ago').forEach(el => el.style.display = 'inline');
-            
-            document.getElementById('toggle-percentage').classList.remove('active');
-            document.getElementById('toggle-absolute').classList.remove('active');
-            document.getElementById('toggle-change').classList.remove('active');
-            document.getElementById('toggle-change-previous').classList.remove('active');
-            document.getElementById('toggle-change-two-years-ago').classList.add('active');
-        }
-
-        // Load on page load
-        window.addEventListener('DOMContentLoaded', () => {
-            // Initialize custom select
+        // Load default source on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Initialize both custom selects
             countrySelect = new CustomSelect('country-select-custom');
-            // Update toggle button labels with actual years
-            document.getElementById('change-previous-year-label').textContent = `Change from ${previousYear}`;
-            document.getElementById('change-two-years-ago-label').textContent = `Change from ${twoYearsAgo}`;
+            sourceSelect = new CustomSelect('source-select-custom');
             
-            loadSummaryData();  // Load all country data (starts with EU by default)
+            // Check URL params for refresh-preserved selection
+            const urlParams = new URLSearchParams(window.location.search);
+            const paramCountry = urlParams.get('country');
+            const paramSource = urlParams.get('source');
+            
+            let country = 'EU';
+            let source = 'all-renewables';
+            
+            if (paramCountry && paramSource) {
+                // Restore from URL params (after refresh button)
+                country = paramCountry;
+                source = paramSource;
+                
+                // Update dropdowns to match
+                countrySelect.setValue(country);
+                sourceSelect.setValue(source);
+                
+                // DON'T clean URL yet - showSource needs to check for refresh param first
+            }
+            
+            await showSource(source, country);  // Wait for showSource to finish
+            loadTimestamp();
+            
+            // NOW clean URL after showSource has checked params
+            if (paramCountry && paramSource) {
+                console.log('🧹 Cleaning URL params...');
+                window.history.replaceState({}, '', window.location.pathname);
+                console.log('✅ URL cleaned, new URL:', window.location.href);
+            }
+            
+            // Always start with percentage view (no localStorage persistence)
+            // This ensures button state and content are always in sync
+            
+            // Reload timestamp every 5 minutes
+            setInterval(loadTimestamp, 300000);
         });
     </script>
 
     <style>
-        /* Professional Design System with EU Blue */
-        :root {
-            --color-primary: #003399;
-            --color-primary-light: #0052CC;
-            --color-secondary: #041E42;
-            --color-accent: #0066CC;
-            --color-text: #1a202c;
-            --color-text-light: #4a5568;
-            --color-border: #cbd5e0;
-            --color-bg-light: #f7fafc;
-            --color-renewable: #38a169;
-            --color-non-renewable: #e53e3e;
-            --spacing-xs: 8px;
-            --spacing-sm: 16px;
-            --spacing-md: 24px;
-            --spacing-lg: 32px;
-            --spacing-xl: 48px;
-            --radius-sm: 4px;
-            --radius-md: 8px;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
-            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
-        }
-
-        /* Cards Grid - Professional */
-        .cards-grid-pro {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: var(--spacing-md);
-            margin-top: 0;
-            margin-bottom: var(--spacing-xl);
-        }
-
-        .feature-card-pro {
-            background: white;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            padding: var(--spacing-md);
-            transition: all 0.2s ease;
-        }
-
-        .feature-card-pro:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--color-accent);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .feature-card-pro h2 {
-            color: var(--color-text);
-            margin: 0;
-            font-size: 1.25em;
-            font-weight: 600;
-        }
-
-        .update-badge {
-            display: inline-block;
-            background: #e6f2ff;
-            color: var(--color-primary);
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 0.75em;
-            font-weight: 600;
-        }
-
-        .card-description {
-            color: var(--color-text-light);
-            margin: var(--spacing-sm) 0;
-            line-height: 1.5;
-            font-size: 1em;
-        }
-
-        .card-button-pro {
-            display: inline-block;
-            background: var(--color-primary);
-            color: white;
-            padding: 10px 20px;
-            border-radius: var(--radius-sm);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9375em;
-            transition: background 0.2s ease;
-        }
-
-        .card-button-pro:hover {
-            background: var(--color-primary-light);
-        }
-
-        /* Summary Table Section - Professional */
-        .summary-table-section-pro {
-            margin-top: 10px;
-            margin-bottom: 0;
-        }
-
-        /* Combined title -- replaces the removed banner and the removed
-           "Electricity Mix" table header, merged into one element instead
-           of two redundant "you are here" signals. */
-        .table-section-title-pro {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: white;
-            text-align: center;
-            background: linear-gradient(to right, #003399 0%, #6B9FD8 100%);
-            border-radius: 8px 8px 0 0;
-            padding: 10px 20px;
-            margin: 0;
-        }
-        @media (max-width: 1023px) {
-            .table-section-title-pro {
-                font-size: 1.1rem;
-                padding: 8px 14px;
-            }
-        }
-
-        .section-header-pro {
-            text-align: center;
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .section-header-pro h2 {
-            color: var(--color-text);
-            margin-bottom: var(--spacing-xs);
-            font-size: 1.875em;
-            font-weight: 600;
-        }
-
-        .section-subtitle-pro {
-            color: var(--color-text-light);
-            font-size: 1.0625em;
-        }
-
-        .table-controls-pro {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: var(--spacing-sm);
-            margin-bottom: var(--spacing-lg);
-            flex-wrap: wrap;
-            background: #f7fafc;
-            border: 2px solid #f7fafc;
-            border-radius: 8px;
-            padding: 12px;
-        }
-        
-        .country-selector-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .country-select-pro {
-            padding: 8px 12px;
-            font-size: 0.9375em;
-            border: 2px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            background: white;
-            color: var(--color-text);
-            cursor: pointer;
-            transition: border-color 0.2s ease;
-        }
-        
-        .country-select-pro:hover {
-            border-color: var(--color-accent);
-        }
-        
-        .country-select-pro:focus {
-            outline: none;
-            border-color: var(--color-primary);
-        }
-
-        .control-label-pro {
-            font-weight: 500;
-            color: var(--color-text-light);
-            font-size: 1em;
-        }
-
-        .toggle-group {
-            display: flex;
-            background: var(--color-bg-light);
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-sm);
-            padding: 2px;
-        }
-
-        .toggle-btn-pro {
-            padding: 10px 20px;
-            border: none;
-            background: transparent;
-            color: var(--color-text-light);
-            cursor: pointer;
-            font-size: 0.95em;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            border-radius: var(--radius-sm);
-            white-space: nowrap;
-        }
-
-        .toggle-btn-pro.active {
-            background: var(--color-primary);
-            color: white;
-        }
-
-        .summary-table-pro {
-            --cell-pad-y: 10px;   /* vertical padding of the cells (smaller on small screens) */
-            --divider-h: 5px;     /* thickness of the rule under the aggregates */
-            width: 100%;
-            max-width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 0 0 var(--radius-md) var(--radius-md);
-            overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            table-layout: fixed;
-        }
-
-        .summary-table-pro th,
-        .summary-table-pro td {
-            white-space: nowrap;
-        }
-
-        .summary-table-pro th:first-child,
-        .summary-table-pro td:first-child {
-            width: 30%;
-        }
-        
-        .summary-table-pro th:nth-child(2),
-        .summary-table-pro th:nth-child(3),
-        .summary-table-pro th:nth-child(4),
-        .summary-table-pro th:nth-child(5),
-        .summary-table-pro td:nth-child(2),
-        .summary-table-pro td:nth-child(3),
-        .summary-table-pro td:nth-child(4),
-        .summary-table-pro td:nth-child(5) {
-            width: 17.5%;
-        }
-
-        .summary-table-pro thead {
-            background: linear-gradient(to right, #003399 0%, #6B9FD8 100%);
-            color: white;
-        }
-
-        .summary-table-pro th {
-            padding: 14px 10px;
-            text-align: left;
-            font-weight: 600;
-            font-size: 1.0625em;
-            letter-spacing: 0.025em;
-            border: none;
-        }
-
-        .summary-table-pro th:first-child {
-            padding-left: 24px;
-        }
-
-        .summary-table-pro td {
-            padding: var(--cell-pad-y) 10px;
-            border-bottom: 1px solid #ecf0f1;
-            font-size: 1.0625em;
-            color: var(--color-text);
-        }
-
-        .summary-table-pro td:first-child {
-            padding-left: 24px;
-        }
-
-        .row-aggregate-pro td:first-child {
-            font-weight: 600;
-        }
-
-        /* aggregate rows alternate like the source rows; their bold name sets them apart */
-        .row-aggregate-pro.row-even {
-            background: #dde8f7;
-        }
-
-        .row-aggregate-pro.row-odd {
-            background: white;
-        }
-
-        /* divider rule between the aggregates block and the individual sources
-           (must stay after the two rules above so the gradient is not reset) */
-        .row-aggregate-pro.block-end {
-            background-image: linear-gradient(90deg, #003399 0%, #6B9FD8 100%);
-            background-repeat: no-repeat;
-            background-size: 100% var(--divider-h);
-            background-position: bottom;
-        }
-
-        /* the rule is painted over the bottom of this row, so add its thickness (plus a
-           little air) to the row's bottom padding. The text then keeps the same distance
-           from the line as other rows keep from their bottom edge. */
-        .row-aggregate-pro.block-end td {
-            padding-bottom: calc(var(--cell-pad-y) + var(--divider-h) + 3px);
-        }
-
-        /* LEGACY: sectioned layout, used only while the data is still in the older order
-           (an aggregate above each group of sources). Delete once every country's data has
-           the aggregates first. */
-        .row-aggregate-pro.renewable {
-            background: #cdddf2;
-        }
-
-        .row-aggregate-pro.non-renewable {
-            background-color: #cdddf2;
-            background-image: linear-gradient(90deg, #003399 0%, #6B9FD8 100%);
-            background-repeat: no-repeat;
-            background-size: 100% var(--divider-h);
-            background-position: top;
-        }
-
-        .row-source-pro {
-        }
-
-        .row-source-pro.row-even {
-            background: #dde8f7;
-        }
-
-        .row-source-pro.row-odd {
-            background: white;
-        }
-
-        .row-source-pro .source-name-cell-pro {
-            padding-left: 24px;
-        }
-
-        .row-source-pro:hover {
-            background: var(--color-bg-light) !important;
-        }
-
-        .source-name-cell-pro {
-            font-weight: 600;
-            color: var(--color-text);
-            white-space: nowrap;
-        }
-
-        #summary-table-container {
-            width: 100%;
-        }
-
-        .table-footer-pro {
-            text-align: center;
-            padding: var(--spacing-sm);
-            color: var(--color-text-light);
-            font-size: 0.9375em;
-            background: var(--color-bg-light);
-            border-bottom: 1px solid var(--color-border);
-        }
-
-        .loading-message-pro, .error-message-pro {
-            text-align: center;
-            padding: var(--spacing-xl);
-            color: var(--color-text-light);
-            font-size: 1.0625em;
-        }
-
-        .error-message-pro {
-            color: var(--color-non-renewable);
-        }
-
-
         /* ===== CUSTOM SELECT STYLES ===== */
         .custom-select-container {
             position: relative;
@@ -1029,11 +915,12 @@
             align-items: center;
             padding: 8px 10px;
             background: white;
-            border: 2px solid var(--color-border);
-            border-radius: var(--radius-sm);
+            border: 2px solid #cbd5e0;
+            border-radius: 4px;
             cursor: pointer;
             user-select: none;
-            height: 42px;
+            position: relative;
+            height: 42px;  /* Force exact height match */
             box-sizing: border-box;
         }
 
@@ -1042,7 +929,7 @@
         }
 
         .custom-select-trigger.open {
-            border-color: var(--color-primary);
+            border-color: #003399;
             border-bottom-left-radius: 0;
             border-bottom-right-radius: 0;
         }
@@ -1054,10 +941,18 @@
             flex-shrink: 0;
         }
 
+        .custom-select-trigger .color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
         .custom-select-trigger .label {
             flex: 1;
             color: #333;
-            font-size: 0.9375em;
+            font-size: 1em;
         }
 
         .custom-select-trigger .arrow {
@@ -1079,10 +974,10 @@
             left: 0;
             right: 0;
             background: white;
-            border: 2px solid var(--color-primary);
+            border: 2px solid #003399;
             border-top: none;
-            border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-            max-height: 210px;
+            border-radius: 0 0 4px 4px;
+            max-height: 300px;
             overflow-y: auto;
             z-index: 1000;
             display: none;
@@ -1121,16 +1016,14 @@
         }
 
         .custom-select-option.selected {
-            background: var(--color-primary);
+            background: #003399;
             color: white;
         }
 
-        .custom-select-option img {
-            width: 20px;
-            height: 15px;
-            margin-right: 8px;
-            flex-shrink: 0;
+        .custom-select-option.selected .color-dot {
+            border-color: white;  /* Make border visible on blue background */
         }
+
         .custom-select-option.disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -1139,156 +1032,27 @@
         .custom-select-option.disabled:hover {
             background: white;
         }
-        @media (max-width: 768px) {
-            .custom-select-dropdown {
-                max-height: 175px;
-            }
-            
-            .custom-select-container {
-                width: 100% !important;
-                min-width: unset !important;
-                margin-left: 0 !important;
-            }
+
+        .custom-select-option img {
+            width: 20px;
+            height: 15px;
+            margin-right: 8px;
+            flex-shrink: 0;
         }
 
-        @media (max-width: 768px) {
-            .nav-title svg {
-                width: 28px;
-                height: 19px;
-                margin-right: 8px;
-            }
-
-            .summary-table-pro {
-                --cell-pad-y: 6px;
-                font-size: 0.75em;
-                width: 100%;
-                table-layout: fixed;
-            }
-
-            .summary-table-pro th,
-            .summary-table-pro td {
-                white-space: normal;
-                padding: var(--cell-pad-y) 4px;
-                font-size: 0.85em;
-                word-break: break-word;
-            }
-
-            .summary-table-pro th:first-child,
-            .summary-table-pro td:first-child {
-                width: 25%;
-                padding-left: 16px;
-            }
-            
-            .summary-table-pro th:nth-child(2),
-            .summary-table-pro th:nth-child(3),
-            .summary-table-pro th:nth-child(4),
-            .summary-table-pro th:nth-child(5),
-            .summary-table-pro td:nth-child(2),
-            .summary-table-pro td:nth-child(3),
-            .summary-table-pro td:nth-child(4),
-            .summary-table-pro td:nth-child(5) {
-                width: 18.75%;
-            }
-
-            .row-source-pro .source-name-cell-pro {
-                padding-left: 30px;
-            }
-
-            .row-source-pro {
-                border-left-width: 3px;
-            }
-
-            .table-controls-pro {
-                flex-direction: column;
-                padding: 8px 12px;
-            }
-            
-            .country-selector-group {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .country-select-pro {
-                flex: 1;
-                max-width: 300px;
-            }
-
-            .toggle-group {
-                flex-direction: column;
-                width: 100%;
-            }
-
-            .toggle-btn-pro {
-                width: 100%;
-                text-align: center;
-                font-size: 0.875em;
-                padding: 8px 16px;
-            }
-
-            .control-label-pro {
-                font-size: 0.9em;
-            }
+        .custom-select-option .color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+            flex-shrink: 0;
         }
 
-        @media (max-width: 480px) {
-            .nav-title svg {
-                width: 24px;
-                height: 16px;
-                margin-right: 6px;
-            }
-            
-            .summary-table-pro {
-                font-size: 0.65em;
-                width: 100%;
-                table-layout: fixed;
-            }
-
-            .summary-table-pro th,
-            .summary-table-pro td {
-                white-space: normal;
-                padding: var(--cell-pad-y) 3px;
-                font-size: 0.9em;
-                word-break: break-word;
-            }
-
-            .summary-table-pro th:first-child,
-            .summary-table-pro td:first-child {
-                width: 25%;
-                padding-left: 12px;
-            }
-            
-            .summary-table-pro th:nth-child(2),
-            .summary-table-pro th:nth-child(3),
-            .summary-table-pro th:nth-child(4),
-            .summary-table-pro th:nth-child(5),
-            .summary-table-pro td:nth-child(2),
-            .summary-table-pro td:nth-child(3),
-            .summary-table-pro td:nth-child(4),
-            .summary-table-pro td:nth-child(5) {
-                width: 18.75%;
-            }
-
-            .row-source-pro .source-name-cell-pro {
-                padding-left: 24px;
-            }
-
-            .row-source-pro {
-                border-left-width: 2px;
-            }
-
-            .toggle-btn-pro {
-                font-size: 0.8em;
-                padding: 6px 12px;
-            }
-        }
-
-        /* PORTED FROM live.html (mobile/desktop refinement pass): navbar,
-           container, banner, footer sizing, and flag em-scaling. */
+        /* Mobile + tablet optimizations */
         @media (max-width: 1023px) {
             .navbar {
                 padding: 1.1rem 0;
             }
-            .nav-title { font-size: 1.4rem; }
             .nav-container {
                 gap: 0.85rem;
             }
@@ -1305,45 +1069,315 @@
             }
             .container {
                 padding-top: 1.25rem;
-                padding-bottom: 0;
             }
-            /* Banner-to-table gap, further reduced 40% for mobile only
-               (base rule already at 10px, this brings mobile to 6px) */
-            .summary-table-section-pro {
-                margin-top: 2px;
+            .custom-select-dropdown {
+                max-height: 180px;
             }
-            /* Slightly more space between the table and the controls below it */
-            .live-selector-column {
-                margin-top: 2px;
-            }
-            /* Toggle-to-country-selector gap, reduced from 16px */
-            .table-controls-pro {
-                gap: 2px;
-            }
-            /* Space after the country selector (before "Last updated"),
-               massively reduced from the base 32px */
-            .table-controls-pro {
-                margin-bottom: 0;
-            }
-            /* "Last updated" element's own top padding was still adding
-               16px on top of the margin above -- trim it specifically */
-            .table-footer-pro {
-                padding-top: 0;
-                padding-bottom: 2px;
-            }
-        }
-        @media (min-width: 1024px) {
-            .nav-title { font-size: 1.85rem; }
-            .container { padding-top: 1.5rem; padding-bottom: 1rem; }
-            .table-controls-pro { margin-bottom: 0; }
-            .table-footer-pro { padding-bottom: 2px; }
-            footer { margin-top: 0; padding: 1rem; font-size: 0.9rem; }
-        }
-        @media (max-width: 1023px) {
+            /* Same footer-gap fix as desktop -- shared styles.css's mobile
+               rule only reduces .container's padding to 1rem (16px, all
+               sides), and never touches footer's own margin-top (1rem
+               base, untouched at any size until now). */
+            .container { padding-bottom: 0; }
             footer { margin-top: 0; padding: 1rem; font-size: 0.75rem; }
         }
+        
+        /* ===== REST OF EXISTING STYLES ===== */
+        
+        /* Color-coded dropdown options */
+        select option[value="solar"] { color: #FFD700; font-weight: bold; }
+        select option[value="wind"] { color: #228B22; font-weight: bold; }
+        select option[value="hydro"] { color: #1E90FF; font-weight: bold; }
+        select option[value="biomass"] { color: #9ACD32; font-weight: bold; }
+        select option[value="geothermal"] { color: #708090; font-weight: bold; }
+        select option[value="gas"] { color: #FF1493; font-weight: bold; }
+        select option[value="coal"] { color: #8B008B; font-weight: bold; }
+        select option[value="nuclear"] { color: #8B4513; font-weight: bold; }
+        select option[value="oil"] { color: #191970; font-weight: bold; }
+        select option[value="waste"] { color: #808000; font-weight: bold; }
+        select option[value="all-renewables"] { color: #00CED1; font-weight: bold; }
+        select option[value="all-non-renewables"] { color: #C9852B; font-weight: bold; }
+        select option[value="all-low-emission"] { color: #007A7F; font-weight: bold; }
+        select option[value="all-high-emission"] { color: #5A3A22; font-weight: bold; }
+        select option[value="total-generation"] { color: #000000; font-weight: bold; }
+        
+        /* Compact selector box - all controls in one container */
+        .compact-selector-box {
+            background: #f7fafc;
+            border: 2px solid #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: auto auto auto;  /* Size to content, no forced stretching -- works regardless of element order */
+            gap: 20px;
+            align-items: end;
+        }
+        
+        .selector-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .selector-item label {
+            font-weight: 500;
+            font-size: 0.95em;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+        }
+        
+        .selector-item select {
+            padding: 8px 10px;
+            font-size: 1em;
+            border: 2px solid #cbd5e0;
+            border-radius: 4px;
+            background: white;
+            width: 100%;
+        }
+        
+        .selector-item-toggle {
+            min-width: 420px;
+        }
+        
+        .toggle-group-compact {
+            display: flex;
+            background: white;
+            border: 2px solid #cbd5e0;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 42px;  /* Match custom dropdown height */
+            box-sizing: border-box;
+        }
+        
+        .toggle-btn-compact {
+            flex: 1;
+            padding: 0 16px;  /* Remove vertical padding, use flex alignment */
+            border: none;
+            background: white;
+            color: #4a5568;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        
+        .toggle-btn-compact.active {
+            background: #003399;
+            color: white;
+        }
+        
+        .toggle-btn-compact:hover:not(.active) {
+            background: #f0f4f8;
+        }
+        
+        .chart-container {
+            margin-bottom: 14px;
+            padding-bottom: 0;
+        }
+        
+        .chart-img {
+            display: block;
+            margin-bottom: 0;
+        }
+        
+        /* Chart info bar with timestamp and download button */
+        .chart-info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+            border-top: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 6px 24px;
+            margin-top: 0px;
+            margin-bottom: 8px;
+            gap: 20px;
+        }
+        
+        .timestamp {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .download-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .download-btn:hover {
+            background: #003399;
+            color: white;
+            border-color: #003399;
+        }
+        
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            color: #4a5568;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #003399;
+            color: white;
+            border-color: #003399;
+        }
+        
+        .download-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .download-btn:active {
+            transform: translateY(1px);
+        }
+        
+        /* Mobile + tablet: Download/Refresh share one row, timestamp wraps
+           to its own row below -- padding matched to
+           .compact-selector-box's 12px so left/right edges always align. */
+        @media (max-width: 1023px) {
+            .chart-info-bar {
+                padding: 12px 12px 10px 12px;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            
+            .download-btn, .refresh-btn {
+                flex: 1;
+                justify-content: center;
+                white-space: nowrap;
+            }
+            
+            .timestamp {
+                flex-basis: 100%;
+                text-align: center;
+            }
+        }
+        
+        /* Mobile + tablet: Stack vertically -- tablet now gets the exact
+           same well-tuned treatment as phone (was a separate, less-refined
+           tablet-only block below that still had the old justify-self:
+           center bug on the toggle; removed in favor of just extending
+           this one). */
+        @media (max-width: 1023px) {
+            .compact-selector-box {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                padding: 6px 12px;
+                margin-bottom: 18px;
+            }
+            
+            .selector-item {
+                gap: 4px;
+            }
+            
+            .selector-item-toggle {
+                min-width: unset;
+                grid-column: 1 / -1;
+            }
+            
+            .selector-item label {
+                font-size: 0.9em;
+            }
+            
+            .custom-select-trigger {
+                height: 32px;
+                padding: 6px 8px;
+                border-width: 1px;
+            }
+            
+            .toggle-group-compact {
+                height: 32px;
+                border-width: 1px;
+            }
+            
+            .custom-select-trigger .label {
+                font-size: 0.85em;
+            }
+            
+            .toggle-btn-compact {
+                font-size: 0.85em;
+            }
+            
+            .selector-item select {
+                font-size: 0.95em;
+            }
+        }
+        
+        /* Remove old styling */
+        .chart-selector {
+            display: none;
+        }
+        
+        .table-controls-pro {
+            display: none;
+        }
+        
+        /* Responsive image sizing - UPDATED TO 60% */
+        .chart-img {
+            width: 100%;
+            height: auto;
+        }
+        
+        /* Desktop: Scale down to 60% */
+        @media (min-width: 1024px) {
+            .chart-img {
+                width: 60%;
+                margin: 0 auto;
+                display: block;
+            }
+        }
+        
+        /* EU Flag responsive sizing (note: dead code on this page -- the
+           flag is an <img>, not an inline <svg>, so this rule never
+           actually applies; kept only for breakpoint consistency) */
+        @media (max-width: 1023px) {
+            .nav-title svg {
+                width: 28px;
+                height: 19px;
+                margin-right: 8px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-title svg {
+                width: 24px;
+                height: 16px;
+                margin-right: 6px;
+            }
+        }
 
-        /* Flag scales with the title text instead of a fixed 32x21px */
+        /* TEST (live.html only for now): make the EU flag scale with the
+           title text instead of staying a fixed 32x21px. Height is in em,
+           so it inherits .nav-title's font-size and automatically tracks
+           it at every existing breakpoint (1.5rem base, 1.2rem at 768px,
+           0.9em at 600px) without needing separate flag-specific media
+           queries. Flex + align-items handles vertical alignment robustly
+           instead of relying on vertical-align, which can be inconsistent
+           across font/image size changes. */
         .nav-title {
             display: inline-flex;
             align-items: center;
@@ -1355,6 +1389,87 @@
             display: block;
         }
 
+        /* NEW: navbar title made larger now that the banner is gone --
+           gives the page a stronger visual anchor at the top instead of
+           feeling under-emphasized. */
+        @media (min-width: 1024px) {
+            .nav-title { font-size: 1.85rem; }
+        }
+        @media (max-width: 1023px) {
+            .nav-title { font-size: 1.4rem; }
+        }
+
+        @media (min-width: 1024px) {
+            /* Reduce the gap above the content too -- .container's base
+               padding (2rem, shared styles.css) applies to all sides
+               including top; this is the desktop-only override. */
+            .container { padding-top: 1.5rem; padding-bottom: 0; }
+            footer { margin-top: 0; padding: 1rem; font-size: 0.9rem; }
+            /* Download/Refresh buttons sized to match the toggle buttons
+               above (Relative/Absolute Generation) -- scoped to desktop
+               only so mobile's already-tuned smaller buttons are untouched. */
+            .download-btn, .refresh-btn {
+                padding: 12px 24px;
+                font-size: 0.95em;
+                font-weight: 600;
+            }
+        }
+
+        /* NEW: desktop now uses the same single-column layout as mobile
+           -- chart, then selector, then download/refresh, all centered
+           with a max-width so it doesn't just stretch edge-to-edge on a
+           wide monitor. Replaces the earlier side-by-side experiment. */
+        @media (min-width: 1024px) {
+            .live-desktop-layout {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+            .live-chart-column .chart-img {
+                width: 100%;
+                margin: 0;
+                display: block;
+            }
+            /* Spacing between elements, reduced quite a bit for this
+               narrower centered column -- desktop was still using the
+               larger base values (14px / 24px). */
+            .live-chart-column .chart-container {
+                margin-bottom: 4px;
+            }
+            .live-selector-column .compact-selector-box {
+                margin-bottom: 6px;
+                padding: 12px 16px;
+                gap: 10px;
+            }
+            /* Selector box: same 2-column pattern as mobile -- toggle
+               spans its own row, country + source pair up below it --
+               instead of the base 3-across grid cramming all three
+               into one row now that the desktop-specific override
+               (which used to force a full single-column stack) is gone. */
+            .live-selector-column .compact-selector-box {
+                grid-template-columns: 1fr 1fr;
+            }
+            .live-selector-column .selector-item-toggle {
+                grid-column: 1 / -1;
+            }
+            /* Download/Refresh share one row, timestamp wraps below --
+               same pattern already used on mobile. */
+            .live-selector-column .chart-info-bar {
+                flex-wrap: wrap;
+                gap: 8px;
+                padding: 8px 16px;
+            }
+            .live-selector-column .download-btn,
+            .live-selector-column .refresh-btn {
+                flex: 1;
+                justify-content: center;
+                white-space: nowrap;
+            }
+            .live-selector-column .timestamp {
+                flex-basis: 100%;
+                text-align: center;
+            }
+        }
+
         /* Prevent nav from wrapping on mobile */
         .nav-links { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .nav-links a { white-space: nowrap; flex-shrink: 0; }
@@ -1362,41 +1477,6 @@
             .nav-links a { font-size: 0.78em; padding: 4px 6px; }
             .nav-title { font-size: 1.3rem; }
         }
-        /* NEW: desktop now uses the same single-column layout as the
-           other pages -- table, then controls, all centered with a
-           max-width so it doesn't stretch edge-to-edge on a wide
-           monitor. Replaces the earlier side-by-side experiment. */
-        @media (min-width: 1024px) {
-            .live-desktop-layout {
-                max-width: 600px;
-                margin: 0 auto;
-            }
-            /* The controls (country selector + 5-button toggle) were
-               designed for a full-width row -- fall back to a stacked
-               layout in this narrower column, reusing the same
-               treatment already used for mobile. */
-            .table-controls-pro {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .country-selector-group {
-                width: 100%;
-                justify-content: center;
-            }
-            .country-select-pro {
-                flex: 1;
-                max-width: none;
-            }
-            .toggle-group {
-                flex-direction: column;
-                width: 100%;
-            }
-            .toggle-btn-pro {
-                width: 100%;
-                text-align: center;
-            }
-        }
-
         /* NEW: sticky footer -- with the banner removed, pages can now
            be shorter than the viewport, leaving blank space below the
            footer instead of it sitting flush at the bottom. Standard
