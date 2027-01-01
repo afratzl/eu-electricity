@@ -38,6 +38,7 @@ except ImportError:
 # ============================================================
 
 from config import ENTSOE_COLORS, COUNTRY_DISPLAY_NAMES
+import eu_energy_plotting as ep   # Sheets helpers: PacedHTTPClient, read_worksheets_batch
 ALL_SOURCES = ['Solar', 'Wind', 'Hydro', 'Biomass', 'Geothermal',
                'Nuclear', 'Gas', 'Coal', 'Oil', 'Waste']
 
@@ -163,7 +164,7 @@ def load_data_from_google_sheets(country_code='EU'):
         scope = ['https://www.googleapis.com/auth/spreadsheets',
                  'https://www.googleapis.com/auth/drive']
         credentials = Credentials.from_service_account_info(creds_dict, scopes=scope)
-        gc = gspread.authorize(credentials)
+        gc = gspread.authorize(credentials, http_client=ep.PacedHTTPClient)
 
         sheet_name = f'{country_code} Electricity Production Data'
 
@@ -184,16 +185,18 @@ def load_data_from_google_sheets(country_code='EU'):
 
         print(f"  ✓ Connected to: {sheet_name}")
 
+        # ONE request lists the worksheets, ONE request reads all monthly worksheets
+        # (paced and retried by ep.PacedHTTPClient, same as the main plotting script)
         worksheets = spreadsheet.worksheets()
-        time.sleep(2)
+        monthly_titles = [ws.title for ws in worksheets if 'Monthly Production' in ws.title]
+        tables = ep.read_worksheets_batch(gc, spreadsheet, monthly_titles)
 
         all_data = {}
         for ws in worksheets:
             if 'Monthly Production' not in ws.title:
                 continue
             source_name = ws.title.replace(' Monthly Production', '')
-            time.sleep(10)
-            values = ws.get_all_values()
+            values = tables[ws.title]
             if len(values) < 2:
                 continue
             df = pd.DataFrame(values[1:], columns=values[0])
@@ -289,25 +292,23 @@ def legend_reorder(ax, handles, labels):
 # CORE PLOT GENERATION
 # ============================================================
 
+def target_year_and_month(now):
+    """(year, last complete month) to plot. January shows the whole previous year
+    (2026, 12); February shows January of the current year (2027, 1)."""
+    if now.month == 1:
+        return now.year - 1, 12
+    return now.year, now.month - 1
+
+
 def generate_current_year_plots(all_data, country_code='EU'):
     """
     Generate percentage and absolute monthly plots for the current year.
     Completed months: actual values. Future months: NaN (line stops cleanly).
     Returns (percentage_file, absolute_file) or (None, None).
     """
-    current_date  = datetime.now()
-    current_year  = current_date.year
-    last_complete = current_date.month - 1   # e.g. April -> 3 (March complete... wait)
-
-    # Actually: if today is May 1st, April is just completed
-    # We want the last FULLY completed month
-    # If current day > 1 we treat previous month as complete
-    # If current day == 1 we treat month-1 as complete (same result since month already ticked)
-    # Simple rule: last_complete = current_month - 1
-    # If last_complete == 0, nothing to plot yet (we're in January)
-    if last_complete == 0:
-        print(f"  ⚠ No completed months yet for {current_year}, skipping")
-        return None, None
+    # In January the whole previous year is shown (last complete month = December);
+    # from February on the current year up to the last completed month.
+    current_year, last_complete = target_year_and_month(datetime.now())
 
     month_names = [calendar.month_abbr[i] for i in range(1, 13)]
 
@@ -509,7 +510,7 @@ def main():
     )
 
     drive_service = initialize_drive_service()
-    current_year  = datetime.now().year
+    current_year, _ = target_year_and_month(datetime.now())
 
     print("=" * 60)
     print(f"CURRENT YEAR ANALYSIS ({current_year})")
@@ -546,15 +547,12 @@ def main():
             else:
                 print(f"  ⚠ Drive upload failed for {country_code}")
 
-        # Small delay between countries to avoid Sheets rate limits
-        if country_code != countries[-1]:
-            time.sleep(5)
-
     # Write timestamp
     ts = datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')
     with open('plots/last_update_current_year.html', 'w') as f:
         f.write(f'<p>Current year plots generated: {ts}</p>')
 
+    ep.print_sheets_summary()
     print("\n" + "=" * 60)
     print("DONE")
     print("=" * 60)
