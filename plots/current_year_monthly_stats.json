@@ -1,8 +1,8 @@
 {
   "EU": {
     "year": 2026,
-    "last_completed_month": 11,
-    "month_name": "November",
+    "last_completed_month": 12,
+    "month_name": "December",
     "months": {
       "1": {
         "Solar": 3.57,
@@ -21,7 +21,7 @@
       "2": {
         "Solar": 5.72,
         "Wind": 21.99,
-        "Hydro": 14.08,
+        "Hydro": 14.07,
         "Biomass": 3.09,
         "Geothermal": 0.15,
         "Nuclear": 23.3,
@@ -71,8 +71,8 @@
         "Coal": 8.22,
         "Oil": 0.42,
         "Waste": 0.86,
-        "All Renewables": 54.55,
-        "All Non-Renewables": 45.45
+        "All Renewables": 54.54,
+        "All Non-Renewables": 45.46
       },
       "6": {
         "Solar": 22.98,
@@ -117,46 +117,60 @@
         "All Non-Renewables": 49.38
       },
       "9": {
-        "Solar": 17.87,
-        "Wind": 17.79,
-        "Hydro": 9.98,
-        "Biomass": 3.29,
+        "Solar": 17.73,
+        "Wind": 17.78,
+        "Hydro": 9.99,
+        "Biomass": 3.24,
         "Geothermal": 0.22,
-        "Nuclear": 21.34,
-        "Gas": 15.25,
-        "Coal": 10.28,
-        "Oil": 0.62,
+        "Nuclear": 21.41,
+        "Gas": 15.3,
+        "Coal": 10.32,
+        "Oil": 0.63,
         "Waste": 0.88,
-        "All Renewables": 49.36,
-        "All Non-Renewables": 50.64
+        "All Renewables": 49.18,
+        "All Non-Renewables": 50.82
       },
       "10": {
-        "Solar": 11.74,
-        "Wind": 22.52,
+        "Solar": 11.73,
+        "Wind": 22.51,
         "Hydro": 9.33,
         "Biomass": 3.48,
         "Geothermal": 0.22,
-        "Nuclear": 20.76,
-        "Gas": 16.43,
+        "Nuclear": 20.75,
+        "Gas": 16.48,
         "Coal": 11.42,
         "Oil": 0.49,
         "Waste": 0.89,
-        "All Renewables": 47.5,
-        "All Non-Renewables": 52.5
+        "All Renewables": 47.47,
+        "All Non-Renewables": 52.53
       },
       "11": {
-        "Solar": 5.78,
-        "Wind": 22.06,
-        "Hydro": 10.92,
-        "Biomass": 2.95,
-        "Geothermal": 0.2,
-        "Nuclear": 22.62,
-        "Gas": 20.02,
-        "Coal": 11.75,
-        "Oil": 0.59,
-        "Waste": 0.71,
-        "All Renewables": 42.14,
-        "All Non-Renewables": 57.86
+        "Solar": 5.75,
+        "Wind": 21.98,
+        "Hydro": 10.3,
+        "Biomass": 3.1,
+        "Geothermal": 0.19,
+        "Nuclear": 21.51,
+        "Gas": 20.94,
+        "Coal": 11.86,
+        "Oil": 0.56,
+        "Waste": 0.77,
+        "All Renewables": 41.53,
+        "All Non-Renewables": 58.47
+      },
+      "12": {
+        "Solar": 4.39,
+        "Wind": 21.41,
+        "Hydro": 11.13,
+        "Biomass": 3.06,
+        "Geothermal": 0.19,
+        "Nuclear": 24.04,
+        "Gas": 20.87,
+        "Coal": 10.6,
+        "Oil": 0.56,
+        "Waste": 0.75,
+        "All Renewables": 40.39,
+        "All Non-Renewables": 59.61
       }
     }
   }
